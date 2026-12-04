@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePointer, useTypeSequence } from "../lib/hooks";
 import { IconArrow, IconArrowUpRight, IconIntent } from "./Icons";
 import { TICKER } from "../lib/content";
@@ -25,7 +26,8 @@ const STATS = [
 ];
 
 function Console() {
-  const shown = useTypeSequence(LINES.length, 230);
+  const [replay, setReplay] = useState(0);
+  const shown = useTypeSequence(LINES.length, 230, replay);
   return (
     <div className="relative">
       <div
@@ -43,10 +45,10 @@ function Console() {
             <i className="h-2 w-2 rounded-full bg-pine-300" />
           </span>
           <span className="label-sm text-mist-300">omneel console</span>
-          <span className="label-sm ml-auto text-mist-700">session 0x4f2a</span>
+          <button type="button" onClick={() => setReplay((value) => value + 1)} className="ml-auto min-h-9 px-2 text-sm text-cobalt-300 hover:text-mist-50">Replay demo</button>
         </div>
 
-        <div className="grid-fine scroll-touch relative max-h-[360px] overflow-x-auto px-3.5 py-3.5 font-mono text-[10.5px] leading-[1.8] sm:max-h-none sm:px-4 sm:py-4 sm:text-[12px] sm:leading-[1.85]">
+        <div tabIndex={0} role="region" aria-label="Illustrative console output" className="grid-fine scroll-touch relative max-h-[360px] overflow-x-auto px-3.5 py-3.5 font-mono text-[12px] leading-[1.8] sm:max-h-none sm:px-4 sm:py-4 sm:text-[12px] sm:leading-[1.85]">
           {LINES.map((l, i) => (
             <div
               key={i}
@@ -87,7 +89,7 @@ function Console() {
           <IconIntent size={16} />
         </span>
         <p className="text-[12px] leading-snug text-soot-600 sm:text-[12.5px]">
-          Intent resolved from a single sentence — no tickets, no scripts, no glue.
+          Illustrative workflow. This demo does not run agents or send email.
         </p>
       </div>
     </div>
@@ -115,16 +117,16 @@ export default function Hero() {
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-4 py-2 sm:px-8 sm:py-2.5">
           <span className="label-sm text-mist-100">omneel tech</span>
           <span className="hidden h-3 w-px bg-white/20 sm:block" />
-          <span className="label-sm hidden text-mist-500 sm:block">ecosystem build 4.2.0</span>
+          <span className="label-sm hidden text-mist-500 sm:block">language · workspace · agents</span>
           <span className="flex items-center gap-2">
             <span className="relative flex h-1.5 w-1.5">
               <span className="anim-ring absolute inline-flex h-full w-full rounded-full bg-pine-300" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pine-300" />
             </span>
-            <span className="label-sm text-mist-300">mesh nominal</span>
+            <span className="label-sm text-mist-300">interactive preview</span>
           </span>
           <span className="hidden h-3 w-px bg-white/20 md:block" />
-          <span className="label-sm hidden text-mist-500 md:block">design partner cohort 03</span>
+          <span className="label-sm hidden text-mist-500 md:block">built around human intent</span>
         </div>
       </div>
 
@@ -147,7 +149,7 @@ export default function Hero() {
             <span
               data-reveal
               style={{ "--rd": "160ms" } as React.CSSProperties}
-              className="text-stroke mt-1 block"
+              className="mt-1 block text-cobalt-500"
             >
               Ship the outcome.
             </span>
