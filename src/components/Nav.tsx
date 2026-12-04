@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mark, IconArrowUpRight, IconMenu, IconClose } from "./Icons";
+import { IconArrowUpRight, IconMenu, IconClose } from "./Icons";
 import { useScrollProgress } from "../lib/hooks";
 
 const LINKS = [
@@ -63,9 +63,7 @@ export default function Nav() {
       >
         <nav aria-label="Main navigation" className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:gap-6 sm:px-8">
           <a href="#top" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
-            <span className="transition-transform duration-700 group-hover:rotate-[135deg]">
-              <Mark size={28} />
-            </span>
+            <img src={new URL("../assets/omneeltech-logo.jpg", import.meta.url).href} alt="" width={56} height={56} className="h-14 w-14 shrink-0 object-contain" />
             <span className="flex flex-col leading-none">
               <span className="font-display text-[18px] tracking-[-0.02em] text-soot-950 sm:text-[19px]">
                 OMNEEL

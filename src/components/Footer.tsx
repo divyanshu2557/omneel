@@ -1,4 +1,4 @@
-import { Mark, IconArrow } from "./Icons";
+import { IconArrow } from "./Icons";
 
 const COLS: { title: string; links: { l: string; h: string }[] }[] = [
   {
@@ -44,9 +44,7 @@ export default function Footer() {
         <div className="grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <a href="#top" className="group inline-flex items-center gap-3 text-mist-50">
-              <span className="transition-transform duration-700 group-hover:rotate-[135deg]">
-                <Mark size={32} />
-              </span>
+              <img src={new URL("../assets/omneeltech-logo.jpg", import.meta.url).href} alt="" width={112} height={112} loading="lazy" className="h-28 w-28 shrink-0 object-contain" />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[20px] text-mist-50">OMNEEL</span>
                 <span className="label-sm mt-[3px] text-mist-500 transition-colors group-hover:text-brass-400">
