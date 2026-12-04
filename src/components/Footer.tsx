@@ -25,7 +25,7 @@ const COLS: { title: string; links: { l: string; h: string }[] }[] = [
       { l: "The Vision", h: "#vision" },
       { l: "Architecture", h: "#architecture" },
       { l: "Roadmap", h: "#roadmap" },
-      { l: "Cohort 04", h: "#access" },
+      { l: "Access request", h: "#access" },
     ],
   },
 ];
@@ -63,13 +63,13 @@ export default function Footer() {
                 <span className="anim-ring absolute inline-flex h-full w-full rounded-full bg-pine-300" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pine-300" />
               </span>
-              <span className="label-sm text-mist-500">all systems nominal · 41d uptime</span>
+              <span className="label-sm text-mist-500">interactive platform preview</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6 lg:gap-8">
             {COLS.map((c) => (
-              <nav key={c.title}>
+              <nav key={c.title} aria-label={c.title}>
                 <p className="label-sm text-mist-700">{c.title}</p>
                 <ul className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
                   {c.links.map((x) => (
@@ -89,15 +89,15 @@ export default function Footer() {
           </div>
 
           <div className="border-t border-white/[0.08] pt-8 lg:border-t-0 lg:pt-0 lg:col-span-2">
-            <p className="label-sm text-mist-700">Signal</p>
+            <p className="label-sm text-mist-700">Start a conversation</p>
             <p className="mt-3 sm:mt-5 text-[13px] sm:text-[13.5px] leading-relaxed text-mist-500">
-              Engineering notes on languages, kernels and agent governance. Roughly monthly.
+              Describe the first workflow you would want Omneel to help you build.
             </p>
             <a
               href="#access"
               className="btn-ghost-ink group mt-4 sm:mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-[13px]"
             >
-              Join the list
+              Prepare a request
               <IconArrow
                 size={14}
                 className="transition-transform duration-300 group-hover:translate-x-1"
@@ -122,13 +122,13 @@ export default function Footer() {
         <div className="flex flex-col gap-4 border-t border-white/[0.1] py-6 sm:py-7 sm:flex-row sm:items-center">
           <span className="label-sm text-mist-700">© 2026 omneel tech · state the intent</span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-6 sm:ml-auto">
-            {["privacy", "terms", "security", "status"].map((x) => (
+            {[{ label: "architecture", href: "#architecture" }, { label: "roadmap", href: "#roadmap" }].map((x) => (
               <a
-                key={x}
-                href="#access"
+                key={x.label}
+                href={x.href}
                 className="label-sm text-mist-700 transition-colors duration-300 hover:text-mist-100 min-h-[30px] flex items-center"
               >
-                {x}
+                {x.label}
               </a>
             ))}
             <a

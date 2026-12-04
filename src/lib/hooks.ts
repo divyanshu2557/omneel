@@ -63,6 +63,10 @@ export function useCountUp(target: number, active: boolean, duration = 1500, dec
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!active) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      return;
+    }
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -110,6 +114,7 @@ export function usePointer<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       setPos({
@@ -133,6 +138,10 @@ export function usePointer<T extends HTMLElement>() {
 export function useTypeSequence(lineCount: number, speed = 190, restartKey: unknown = null) {
   const [shown, setShown] = useState(0);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(lineCount);
+      return;
+    }
     setShown(0);
     let i = 0;
     let t: number;

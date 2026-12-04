@@ -1,5 +1,49 @@
 @import "tailwindcss";
 
+:focus-visible {
+  outline: 3px solid var(--color-cobalt-300);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  transform: translateY(-160%);
+  background: var(--color-soot-950);
+  color: white;
+  padding: 12px 20px;
+}
+.skip-link:focus { transform: translateY(0); }
+
+.access-input {
+  width: 100%;
+  border: 1px solid #626b77;
+  background: #15181d;
+  color: var(--color-mist-50);
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.access-input::placeholder { color: #a0a8b2; }
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #626b77;
+  color: var(--color-mist-100);
+  font-size: 14px;
+  cursor: pointer;
+}
+.role-option:has(:checked) {
+  border-color: var(--color-cobalt-300);
+  background: #232d50;
+}
+.role-option input { accent-color: var(--color-cobalt-300); }
+
 @theme {
   --font-display: "Bricolage Grotesque", "Helvetica Neue", sans-serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -54,7 +98,7 @@
   --color-mist-100: #e4e6e8;
   --color-mist-300: #b0b6bc;
   --color-mist-500: #7e868f;
-  --color-mist-700: #525a63;
+  --color-mist-700: #8d96a0;
 
   --color-aqua-300: #7ff0d6;
   --color-aqua-400: #4fe3c1;
@@ -150,16 +194,16 @@ body {
 
   .label {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.3em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
   .label-sm {
     font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.22em;
+    font-size: 11px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 

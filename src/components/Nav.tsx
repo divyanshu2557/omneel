@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mark, IconArrowUpRight, IconMenu, IconClose } from "./Icons";
 import { useScrollProgress } from "../lib/hooks";
 
@@ -14,6 +14,24 @@ export default function Nav() {
   const { progress, scrollY } = useScrollProgress();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", closeOnDesktop);
+    };
+  }, [open]);
 
   useEffect(() => {
     const ids = LINKS.map((l) => l.href.slice(1));
@@ -43,7 +61,7 @@ export default function Nav() {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <nav className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:gap-6 sm:px-8">
+        <nav aria-label="Main navigation" className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:gap-6 sm:px-8">
           <a href="#top" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
             <span className="transition-transform duration-700 group-hover:rotate-[135deg]">
               <Mark size={28} />
@@ -63,6 +81,7 @@ export default function Nav() {
               <a
                 key={l.href}
                 href={l.href}
+                aria-current={active === l.href.slice(1) ? "location" : undefined}
                 className={`relative px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
                   active === l.href.slice(1) ? "text-soot-950" : "text-soot-500 hover:text-soot-900"
                 }`}
@@ -83,7 +102,7 @@ export default function Nav() {
                 <span className="anim-ring absolute inline-flex h-full w-full rounded-full bg-pine-500" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pine-500" />
               </span>
-              <span className="label-sm text-soot-500">mesh nominal</span>
+              <span className="label-sm text-soot-500">platform preview</span>
             </span>
             <a
               href="#access"
@@ -96,8 +115,10 @@ export default function Nav() {
               />
             </a>
             <button
+              ref={toggleRef}
               onClick={() => setOpen((o) => !o)}
-              aria-label="Toggle navigation"
+              aria-label={open ? "Close navigation" : "Open navigation"}
+              aria-controls="mobile-navigation"
               aria-expanded={open}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-soot-950/20 text-soot-700 transition-colors hover:border-cobalt-500 hover:text-cobalt-500 lg:hidden"
             >
@@ -116,6 +137,9 @@ export default function Nav() {
 
       {/* Mobile Drawer */}
       <div
+        id="mobile-navigation"
+        inert={!open}
+        aria-hidden={!open}
         className={`overflow-hidden border-b border-soot-950/12 bg-ivory-50/98 shadow-xl backdrop-blur-xl transition-all duration-400 lg:hidden ${
           open ? "max-h-[calc(100vh-68px)] opacity-100" : "max-h-0 opacity-0"
         }`}

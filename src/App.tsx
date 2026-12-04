@@ -18,9 +18,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-ivory-100">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <Ambient />
       <Nav />
-      <main className="relative z-10 w-full max-w-full overflow-x-hidden">
+      <main id="main-content" tabIndex={-1} className="relative z-10 w-full max-w-full overflow-x-hidden">
         <Hero />
         <Architecture />
         <Language />
