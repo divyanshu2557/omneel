@@ -76,7 +76,7 @@ export default function Language() {
             <div data-reveal className="mb-4 flex items-center gap-3 sm:mb-5 sm:gap-4">
               <span className="label text-cobalt-500">02</span>
               <span className="h-px w-8 bg-soot-950/25 sm:w-10" />
-              <span className="label text-soot-400">omneel language</span>
+              <span className="label text-soot-400">OMNIX Language</span>
             </div>
             <h2
               data-reveal
@@ -94,7 +94,7 @@ export default function Language() {
               style={{ "--rd": "140ms" } as React.CSSProperties}
               className="mt-5 max-w-md text-[14.5px] leading-[1.75] text-soot-600 sm:mt-6 sm:text-[15px] sm:leading-[1.8]"
             >
-              Omneel Language (
+              OMNIX Language (
               <span className="bg-soot-950/[0.06] px-1.5 py-0.5 font-mono text-[12.5px] text-soot-900 sm:text-[13px]">
                 .onl
               </span>

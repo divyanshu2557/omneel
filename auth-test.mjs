@@ -1,0 +1,51 @@
+import {accounts} from './accounts.mjs'
+import assert from 'node:assert/strict'
+import {Readable} from 'node:stream'
+import {randomBytes} from 'node:crypto'
+const tables={}
+function collection(name){
+ const rows=tables[name]??=[]
+ const match=(r,q)=>Object.keys(q).every(k=>q[k]?.$gt?r[k]>q[k].$gt:q[k]?.$ne?r[k]!==q[k].$ne:r[k]===q[k])
+ return {createIndex(){},findOne:q=>rows.find(x=>match(x,q)),insertOne:r=>rows.push(r),deleteOne:q=>{let i=rows.findIndex(x=>match(x,q));if(i>=0)rows.splice(i,1)}}
+}
+process.env.OWNER_EMAIL='owner@example.com'
+const password=process.env.OWNER_INITIAL_PASSWORD=randomBytes(24).toString('hex')
+const auth=await accounts({collection},async()=>true)
+async function test(path,email='',cookie='',pass=password){
+ let code,output,next
+ const req=Readable.from([Buffer.from(JSON.stringify({email,password:pass,role:'owner'}))])
+ Object.assign(req,{method:email?'POST':'GET',headers:{cookie,'x-omneel':'1'},socket:{remoteAddress:'local'}})
+ const allowed=await auth(req,{setHeader:(k,v)=>{next=v.split(';')[0]}},(c,o)=>{code=c;output=o},'/api/'+path)
+ return {code,output,next,allowed}
+}
+assert.equal((await test('admin')).code,401)
+assert.equal((await test('register',process.env.OWNER_EMAIL)).code,409)
+assert.equal((await test('login',process.env.OWNER_EMAIL,'','incorrect-password')).code,401)
+const member=await test('register','member@example.com')
+assert.equal(member.output.role,'member')
+assert.equal((await test('admin','',member.next)).code,403)
+assert.equal((await test('users','',member.next)).code,403)
+const owner=await test('login',process.env.OWNER_EMAIL)
+assert.equal((await test('admin','',owner.next)).allowed,true)
+await test('logout','test',owner.next)
+assert.equal((await test('admin','',owner.next)).code,401)
+console.log('Permission checks passed with in-memory collection doubles')
+assert.equal((await test('work','',member.next)).code,403)
+await test('login',process.env.OWNER_EMAIL)
+tables.users.find(u=>u.email==='member@example.com').role='employee'
+assert.equal((await test('admin','',member.next)).code,403)
+assert.equal((await test('users','',member.next)).code,403)
+async function write(cookie,record){
+ const req=Readable.from([Buffer.from(JSON.stringify(record))])
+ Object.assign(req,{method:'POST',headers:{cookie,'x-omneel':'1'}})
+ let code
+ await auth(req,{},c=>{code=c},'/api/work')
+ return code
+}
+const request={id:'',kind:'Leave',email:'test@example.com',title:'Time off',status:'Approved'}
+assert.equal(await write(member.next,request),200)
+assert.equal(tables.workspace[0].status,'Pending')
+assert.equal(tables.workspace[0].email,'member@example.com')
+assert.equal(await write(member.next,{...tables.workspace[0],status:'Approved'}),400)
+assert.equal(await write(member.next,{...request,kind:'Strategy',status:'Planned'}),400)
+console.log('Server checks passed for member and employee access')

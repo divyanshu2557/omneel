@@ -74,7 +74,7 @@ export const LAYERS: Layer[] = [
   {
     id: "language",
     index: "L1",
-    name: "Omneel Language",
+    name: "OMNIX Language",
     tagline: "Programming expressed as intent",
     body: "A statically-typed, AI-native language where `intent`, `agent`, `flow` and `permissions` are primitives rather than libraries. Natural-language docstrings compile into agent contracts.",
     accent: "#1F3CE0",
@@ -100,7 +100,7 @@ export const TICKER = [
   "ZERO-GLUE WORKFLOWS",
   "MEMORY FABRIC",
   "PERMISSION LEDGER",
-  "APP BRIDGE 140+",
+  "APP BRIDGE",
   "DETERMINISTIC REPLAY",
   "CONSENSUS CRITICS",
   "COST GOVERNOR",
@@ -190,7 +190,7 @@ export const METRICS = [
   { value: 4, suffix: "", label: "Converged layers", sub: "language · OS · agents · intent" },
   { value: 140, suffix: "+", label: "Bridged applications", sub: "one capability model" },
   { value: 9, suffix: "ms", label: "Intent → plan", sub: "median compile time" },
-  { value: 63, suffix: "%", label: "Manual tool-switching removed", sub: "measured in design partners" },
+  { value: 63, suffix: "%", label: "Manual tool-switching removed", sub: "illustrative target" },
 ];
 
 export const ROADMAP = [
@@ -198,7 +198,7 @@ export const ROADMAP = [
     phase: "Phase 01",
     state: "shipped",
     progress: 100,
-    title: "Omneel Language core",
+    title: "OMNIX Language core",
     items: ["`.onl` compiler & type system", "Intent primitives", "Deterministic replay runtime"],
   },
   {

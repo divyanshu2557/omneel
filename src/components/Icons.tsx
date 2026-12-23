@@ -11,40 +11,6 @@ const base = (size = 18) => ({
   strokeLinejoin: "round" as const,
 });
 
-export function Mark({ className = "", size = 30 }: P) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" className={className}>
-      <rect
-        x="4.5"
-        y="4.5"
-        width="31"
-        height="31"
-        rx="9"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        opacity="0.9"
-      />
-      <rect
-        x="11"
-        y="11"
-        width="18"
-        height="18"
-        rx="5"
-        stroke="#3D57F0"
-        strokeWidth="1.4"
-        transform="rotate(45 20 20)"
-      />
-      <circle cx="20" cy="20" r="3.5" fill="#E0A21B" />
-      <path
-        d="M20 4.5v6M20 29.5v6M4.5 20h6M29.5 20h6"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        opacity="0.4"
-      />
-    </svg>
-  );
-}
-
 export const IconIntent = ({ className, size }: P) => (
   <svg {...base(size)} className={className}>
     <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" />

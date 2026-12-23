@@ -1,3 +1,7 @@
+import {useEffect} from 'react'
+import Home from "./Home"
+import {Brand} from "./components/Brand"
+import {config} from "./Controls"
 import { Ambient } from "./components/Ambient";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
@@ -15,7 +19,10 @@ import { useRevealObserver } from "./lib/hooks";
 
 export default function App() {
   useRevealObserver();
+  useEffect(()=>{if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()},[])
 
+  if(config.maintenance)return <main className="min-h-screen bg-soot-950 p-12 text-white"><Brand light/><h1 className="my-10 text-4xl">We’re updating our website.</h1><p>Please check back soon.</p><a href="/login/" className="mt-10 inline-block underline">Log in</a></main>
+  if(location.pathname==="/")return <Home/>
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-ivory-100">
       <a href="#main-content" className="skip-link">Skip to content</a>
@@ -23,15 +30,15 @@ export default function App() {
       <Nav />
       <main id="main-content" tabIndex={-1} className="relative z-10 w-full max-w-full overflow-x-hidden">
         <Hero />
-        <Architecture />
-        <Language />
-        <OS />
-        <Agents />
-        <Intent />
-        <Scenarios />
-        <Vision />
-        <Roadmap />
-        <Access />
+        {!config.hidden.includes("architecture")&&<Architecture />}
+        {!config.hidden.includes("language")&&<Language />}
+        {!config.hidden.includes("os")&&<OS />}
+        {!config.hidden.includes("agents")&&<Agents />}
+        {!config.hidden.includes("intent")&&<Intent />}
+        {!config.hidden.includes("scenarios")&&<Scenarios />}
+        {!config.hidden.includes("vision")&&<Vision />}
+        {!config.hidden.includes("roadmap")&&<Roadmap />}
+        {config.paused?<section className="p-12 text-center text-xl" id="access">Early access requests are currently paused.</section>:<Access />}
       </main>
       <Footer />
     </div>

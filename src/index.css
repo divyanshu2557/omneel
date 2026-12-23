@@ -659,3 +659,48 @@ body {
     transform: none !important;
   }
 }
+.login{min-height:100dvh;display:grid;grid-template-columns:48% 52%;background:#fafaf8;color:#141724}
+.login aside{background:radial-gradient(ellipse at 60% 38%,#496aff,#203bd5 62%,#112398);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,4vw,72px);position:relative;overflow:hidden}
+.login .word{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;letter-spacing:-.04em;z-index:1}
+.login .orbit{width:100%;position:absolute;left:0;top:50%;transform:translateY(-50%);max-height:74vh}
+.login section{display:grid;place-items:center;padding:36px 7%}
+.login form{width:min(100%,408px)}
+.login .mono{font:600 13px monospace;letter-spacing:.13em;text-transform:uppercase}
+.login form .mono,.login .back,.entry button{color:#2542d9}
+.login h1{font-size:clamp(46px,5vw,70px);font-weight:600;letter-spacing:-.06em;line-height:1.12;margin:14px 0}
+.login p{color:#54596a;font-size:17px}
+.login label{display:block;margin:40px 0 9px;font-weight:600}
+.entry{display:flex;border:1px solid #bdc1d0;background:white;border-radius:8px;overflow:hidden}
+.entry input{flex:1;min-width:0;padding:16px;outline:none}
+.entry:focus-within{outline:2px solid #294ae0}
+.entry button{padding:0 17px;font-weight:600}
+.login .enter{background:#243fe1;padding:16px;width:100%;border-radius:8px;color:white;margin:20px 0;font-weight:600}
+.login button{cursor:pointer}.login .enter:hover{background:#162fbf}
+.login .demo{font-size:15px;line-height:1.6;padding:16px;background:#ebeffc;border-radius:8px;color:#394567}
+.login .back{display:block;margin-top:30px;text-align:center}.login .back:hover{text-decoration:underline}
+.login [role=alert]{color:#ac2735;margin-top:10px}
+@media(max-width:760px){.login{grid-template-columns:100%;grid-template-rows:135px auto}.login aside{justify-content:center}.login aside .mono{display:none}.login .orbit{width:235px;left:auto;right:-86px}.login section{align-items:start;padding-top:48px}}
+.control{background:white;border:1px solid #ddd;padding:clamp(18px,4vw,42px);display:grid;gap:20px}
+.control h2{font-size:22px;font-weight:600;border-bottom:1px solid #ddd;padding-bottom:10px}
+.control input[type=text]{display:block;width:100%;padding:12px;border:1px solid #ccc;border-radius:5px;margin-top:6px}
+.control input[type=checkbox]{width:17px;height:17px;accent-color:#2846dd;vertical-align:middle}
+.ownerTabs{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}
+.ownerTabs button{padding:10px 15px;border:1px solid #ccd0d9;background:white;border-radius:6px}
+.ownerTabs button[aria-pressed=true]{background:#192856;color:white}
+.ownerTabs button:last-child{margin-left:auto}
+.login aside{background:radial-gradient(ellipse at 45% 50%,#18204b,#080b16 65%)}
+.login h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.05em}
+.login label{margin-top:23px}
+.member{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0a0e1a;color:white}
+.member section{max-width:570px}.member h1{font-size:clamp(34px,5vw,56px);line-height:1.15;letter-spacing:-.04em;font-weight:600}.member p{margin:24px auto;overflow-wrap:anywhere;color:#c7cde4}.member button,.member a{display:inline-block;padding:12px 20px;border:1px solid #7281aa;border-radius:7px;margin:6px 12px 6px 0}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.counts button{background:#fff;border:1px solid #d6dbea;border-radius:12px;padding:20px;text-align:left;font-size:15px;color:#4a526f}.counts b{display:block;font-size:34px;color:#172349}.counts button:first-child{background:#15204a;color:#dae3ff}.counts button:first-child b{color:white}.counts button:hover{border-color:#244afa}button{cursor:pointer}
+@media(max-width:650px){.counts{grid-template-columns:1fr 1fr}.ownerTabs{gap:6px}.ownerTabs button{padding:9px;font-size:14px}}
+.om-brand{display:inline-flex;vertical-align:middle;align-items:center;gap:7%;width:174px}
+.om-brand svg{display:block;overflow:hidden;width:28%;flex:none}
+.om-brand svg+svg{width:65%}
+.om-brand.om-full{width:194px;max-width:100%}
+.om-brand.om-full svg{width:100%}
+.login .word .om-brand{width:218px}
+@media(max-width:1150px){nav .om-brand{width:142px}nav[aria-label="Main navigation"]{gap:10px}nav[aria-label="Main navigation"] a.relative{padding-inline:8px}}
+@media(max-width:400px){nav .om-brand{width:128px}.login .word .om-brand{width:174px}}
+@media(max-width:350px){nav .om-brand{width:105px}nav[aria-label="Main navigation"]{padding-inline:9px}}
