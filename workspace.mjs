@@ -95,8 +95,21 @@ export function change(input,old,user,now=new Date().toISOString()){
  else bad()
  }
  if(!old&&m.access==='clock'){item.fields={Start:now,End:''};item.status='Checked in';item.day=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Asia/Kolkata'})}
+ if(item.kind==='Employees'){
+ const portrait=input.portrait??old?.portrait
+ if(portrait){
+ if(typeof portrait!=='string'||portrait.length>40000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(portrait))bad()
+ item.portrait=portrait
+ }
+ const assigned=item.email&&item.fields.Department
+ const previous=old?.fields['Employee ID']
+ item.fields['Employee ID']=previous||(assigned?'OM-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase():'')
+ if(assigned&&!item.archived&&item.status!=='Offboarded'){
+  item.badgeToken=old?.badgeToken&&old.email===item.email&&!input.reissueBadge?old.badgeToken:crypto.randomUUID()
+ }
+ }
  if(item.kind==='Employees'&&(!isPR(item)||old&&old.email!==item.email))item.fields['Outreach access']=''
- const action=!old?'Created':item.archived!==old.archived?item.archived?'Archived':'Restored':item.status!==old.status?item.status:'Edited'
+ const action=item.kind==='Employees'&&input.reissueBadge?'QR replaced':!old?'Created':item.archived!==old.archived?item.archived?'Archived':'Restored':item.status!==old.status?item.status:'Edited'
  return {...item,id:old?.id||crypto.randomUUID(),rev:(old?.rev||0)+1,updated:now,history:[{at:now,by:user.email,action},...(old?.history||[])].slice(0,100)}
 }
 add('Workspace','Feedback','Feedback','Submitted|Under review|Resolved','Category|Follow-up','request')

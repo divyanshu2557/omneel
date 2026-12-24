@@ -12,6 +12,8 @@ const digest=x=>createHash('sha256').update(x).digest('hex')
 export async function accounts(database,verifyEmail){
  const work=database.collection('workspace')
  await work.createIndex({id:1},{unique:true})
+ await work.createIndex({badgeToken:1},{unique:true,sparse:true})
+ await work.createIndex({'fields.Employee ID':1},{unique:true,partialFilterExpression:{kind:'Employees',badgeToken:{$exists:true}}})
  const users=database.collection('users'),sessions=database.collection('sessions')
  const email=process.env.OWNER_EMAIL?.trim().toLowerCase()
  if(!email||!email.includes('@'))throw Error('Set OWNER_EMAIL')
@@ -131,7 +133,7 @@ export async function accounts(database,verifyEmail){
  await work.insertMany(rows.map(x=>({...x})),{session:tx})
  await sessions.deleteMany({email:target},{session:tx})
  })
- return send(201,{ok:true})
+ return send(201,{ok:true,employeeId:rows[0].fields['Employee ID']})
  }catch{return send(409)}finally{await tx.endSession()}
  }
  if(path==='/api/revoke'&&method==='POST'){await sessions.deleteMany({email:{$ne:email}});return send(200)}

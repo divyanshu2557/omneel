@@ -1,3 +1,5 @@
+import {Portrait} from './Card'
+import {Badge} from './Badge'
 import {TeamManager} from './Teams'
 import {stages} from '../competition.mjs'
 import Sponsors from './Sponsors'
@@ -131,6 +133,7 @@ export default function Desk({user,logout}:any){
  <div className="work" key={view}>
  {view==='Overview'?<>
  <div className="welcome"><Ribbon/><div><small>{new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Kolkata'})}</small><h1>Welcome back{review&&owner?', Divyanshu':''}</h1><p>{owner?pending.length+' items awaiting review':tasks.filter(x=>!done(x)).length+' open tasks'} · {due.filter(x=>x.day===today).length} due today</p></div></div>
+ {!owner&&employees.some(x=>x.badgeToken)&&<button className="outline" onClick={()=>show(employees.find(x=>x.badgeToken))}>View my employee ID</button>}
  <div className="metrics">{metrics.map(([Icon,title,value,target]:any,i)=><button key={title} onClick={()=>{nav(target);if(title==='Tasks completed')filterBy('Done');if(title==='Active employees')filterBy('Active')}}><span className={'tile '+['blue','violet','green','amber'][i]}><Icon/></span><small>{title}</small><b>{value}</b></button>)}</div>
  {!owner&&<div className="box spread"><h2>{openClock?'Checked in':'Attendance'}</h2><button className="primary" disabled={busy} onClick={()=>save(openClock?{...openClock,status:'Checked out'}:{...entry('Attendance',user.email),title:'Workday · '+today})}>{openClock?'Check out':'Check in'}</button></div>}
  <div className="duo">{card(owner?'Review queue':'My tasks',owner?'Approvals':'Tasks',lines((owner?pending:tasks.filter(x=>!done(x))).slice(0,5)))}
@@ -159,7 +162,9 @@ export default function Desk({user,logout}:any){
  </div></main>
  {modal&&<Panel name={modal==='edit'?(draft.id?draft.kind:'New · '+draft.kind):modal} close={()=>pop('')}>
  {modal==='edit'?<form onSubmit={e=>{e.preventDefault();save(draft)}}>
- {draft.kind==='Employees'&&owner&&<p>Active employees in PR or Public Relations can publish community content. Grant outreach access only to trusted PR staff to manage private sponsors, outreach templates and editorial records. Changing the account email clears this grant.</p>}
+ {draft.kind==='Employees'&&rows.find(x=>x.id===draft.id)?.badgeToken&&<Badge profile={rows.find(x=>x.id===draft.id)} replace={owner?()=>{if(confirm('Replace the QR and invalidate the old printed code?'))save({...draft,reissueBadge:true})}:undefined}/>}
+ {draft.kind==='Employees'&&owner&&<Portrait value={draft.portrait} update={v=>update('portrait',v)}/>}
+ {draft.kind==='Employees'&&owner&&<p>Assign an employee account and department to issue an ID and QR automatically. Active employees in PR or Public Relations can publish community content. Grant outreach access only to trusted PR staff to manage private sponsors, outreach templates and editorial records. Changing the account email clears this grant.</p>}
  {publishing&&<p>All content below is public when published. Add a description. Use HTTPS links for external events and applications. Leave unknown dates blank.</p>}
  {field('title',dm.label,'text',false,!editor&&!!draft.id)}
  <div className="grid2">{field('day',publishing?(draft.kind==='Opportunities'?'Application deadline':draft.kind==='Community events'?'Start date':'Announcement date'):draft.kind==='Leave'?'Start date':['Tasks','Projects'].includes(draft.kind)?'Due date':'Date','date',false,!editor&&!!draft.id)}
@@ -169,7 +174,7 @@ export default function Desk({user,logout}:any){
  <datalist id="people">{employees.map(e=><option key={e.id} value={e.email}>{e.title}</option>)}</datalist>
  <datalist id="projects">{projects.map(e=><option key={e.id} value={e.title}/>)}</datalist>
  {dm.money&&field('amount','Amount (₹)','number',false,locked)}
- {dm.fields.map((k:string)=>k==='Event phase'?<label key={k}>Event phase<select disabled={!owner&&draft.fields[k]==='Results'} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value,'Team limit':e.target.value?draft.fields['Team limit']||'4':''})}>
+ {dm.fields.map((k:string)=>k==='Employee ID'?field(k,'Employee ID · automatic','text',true,true):k==='Event phase'?<label key={k}>Event phase<select disabled={!owner&&draft.fields[k]==='Results'} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value,'Team limit':e.target.value?draft.fields['Team limit']||'4':''})}>
  <option value="" disabled={!!rows.find(x=>x.id===draft.id)?.fields[k]}>External registration</option>
  {stages.map(stage=><option key={stage} disabled={stage==='Results'&&!owner}>{stage}</option>)}</select>
  <small>Choose Registration to host teams here. Move through phases manually. Only Super Admin releases results. A hosted event cannot switch back to external registration.</small></label>

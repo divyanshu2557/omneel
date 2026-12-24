@@ -1,3 +1,4 @@
+import {verifyBadge} from './badge.mjs'
 import {listings} from './listings.mjs'
 import {makeLimiter} from './limits.mjs'
 import {createVerifier,smtp} from './verification.mjs'
@@ -29,6 +30,13 @@ return async(req,res)=>{
  const send=(status,data={})=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  try{
  const path=req.url.split('?')[0],method=req.method
+ if(path==='/api/verify'&&method==='POST'){
+ if(req.headers['x-omneel']!=='1')return send(403)
+ let token=''
+ for await(const chunk of req){token+=chunk.toString();if(token.length>36)return send(400)}
+ const badge=await verifyBadge(client.db('omneel'),token)
+ return badge?send(200,badge):send(404)
+ }
  if(path==='/api/community'&&method==='GET'){
  return send(200,await listings(client.db('omneel').collection('workspace')))
  }
