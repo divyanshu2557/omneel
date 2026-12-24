@@ -1,3 +1,4 @@
+import {MyTeams} from './Teams'
 import {useEffect,useState} from 'react'
 import {Bookmark,BookmarkCheck} from 'lucide-react'
 import {publicListings,type Listing} from '../workspace.mjs'
@@ -45,7 +46,7 @@ export function useSaved(){
 }
 export function SaveButton({item,saved}:{item:Listing,saved:ReturnType<typeof useSaved>}){
  const selected=saved.items.some(x=>x.id===item.id)
- if(saved.state==='guest')return <a href="/login">Log in to save</a>
+ if(saved.state==='guest')return <a href={'/login?event='+encodeURIComponent(item.id)}>Log in to save</a>
  if(saved.state==='error')return <span>Saving unavailable</span>
  return <button disabled={saved.state==='loading'||!!saved.busy} aria-pressed={selected} onClick={()=>saved.toggle(item)}>
  {selected?<BookmarkCheck size={17}/>:<Bookmark size={17}/>}{saved.busy===item.id?'Updating…':selected?'Remove from saved':'Save'}</button>
@@ -56,6 +57,7 @@ export default function Member({email,logout}:{email:string,logout:()=>void}){
  <Brand light/><p>{email}</p>
  <h1>My community</h1>
  <div className="mt-5"><a href="/community#events">Events</a><a href="/community#opportunities">Opportunities</a><a href="/community#updates">Updates</a></div>
+ <MyTeams/>
  <h2 className="mt-9 text-xl font-semibold">Saved listings</h2>
  {saved.state==='loading'?<p>Loading…</p>:saved.state==='guest'?<p>Session expired. <a href="/login">Log in again</a></p>:saved.state==='error'?<p>Could not load saved listings. <button onClick={()=>location.reload()}>Retry</button></p>:!saved.items.length?<p>Save an event or opportunity from Community to find it here. Only published listings appear.</p>:saved.items.map(item=>
  <article key={item.id} className="my-4 rounded-xl bg-white/5 p-4 wrap-anywhere">

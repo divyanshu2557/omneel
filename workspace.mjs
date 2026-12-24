@@ -1,3 +1,4 @@
+import {stages as phases} from './competition.mjs'
 // Record metadata is shared between the browser and the server.
 export const modules={}
 function add(section,kind,label,status,fields='',access='private',money=false){
@@ -74,7 +75,13 @@ export function change(input,old,user,now=new Date().toISOString()){
  if(!/^https:\/\//i.test(v)||url.protocol!=='https:'||url.username||url.password)bad()
  }
  }
- if(item.status==='Published'&&(!item.notes||(item.kind===channels[1]&&!item.fields['Application URL'])||(item.kind===channels[0]&&!item.fields['Registration URL'])))bad()
+ const phase=item.fields['Event phase']
+ const cap=item.fields['Team limit']
+ if(phase&&!phases.includes(phase)||cap&&!/^([1-9]|1[0-2])$/.test(cap))bad()
+ if(phase&&item.fields['Registration URL'])bad()
+ if(!admin&&phase!==old?.fields?.['Event phase']&&(phase==='Results'||old?.fields?.['Event phase']==='Results'))bad()
+ if(old?.fields?.['Event phase']&&!phase)bad()
+ if(item.status==='Published'&&(!item.notes||(item.kind===channels[1]&&!item.fields['Application URL'])||(item.kind===channels[0]&&!phase&&!item.fields['Registration URL'])))bad()
  }else if(outreach.includes(item.kind)){
  if(!admin&&(!user.pr||!user.outreach||item.archived))bad()
  }else if(!admin){
@@ -108,7 +115,7 @@ add('Business','Editorial','Post','Draft|Review|Ready|Published','Channel|Campai
 
 export const channels=['Community events','Opportunities','Community updates']
 const stages='Draft|Review|Published|Closed'
-add('Community',channels[0],'Event name',stages,'Category|Format|Venue|Start time (IST)|End date|Registration deadline|Eligibility|Team size|Entry fee|Tracks|Schedule|Submission requirements|Judging criteria|Rules|Rewards|Sponsors|FAQ|Public contact|Registration URL','community')
+add('Community',channels[0],'Event name',stages,'Category|Event phase|Team limit|Format|Venue|Start time (IST)|End date|Registration deadline|Eligibility|Team size|Entry fee|Tracks|Schedule|Submission requirements|Judging criteria|Rules|Rewards|Sponsors|FAQ|Public contact|Registration URL','community')
 add('Community',channels[1],'Opportunity',stages,'Category|Organisation|Location|Duration|Eligibility|Responsibilities|Benefits|Selection process|Public contact|Application URL','community')
 add('Community',channels[2],'Headline',stages,'Category|Read more URL','community')
 

@@ -1,3 +1,4 @@
+import {Participation} from './Teams'
 import {SaveButton,useSaved} from './Saved'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,ArrowDownRight,CalendarDays,BriefcaseBusiness,Megaphone,Search,Plus,Share2,Users,Code2,Lightbulb,Orbit} from 'lucide-react'
@@ -13,6 +14,8 @@ const sections=[
 ]
 const date=(s:string)=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
 function ListingCard({item,section:s,saved}:{saved:ReturnType<typeof useSaved>,item:Listing,section:typeof sections[number]}){
+ const [expanded,expand]=useState(location.hash==='#'+item.id)
+ const phase=item.fields['Event phase']
  const [copied,set]=useState('')
  const url=Object.entries(item.fields).find(([key])=>key.endsWith('URL'))?.[1]
  const fields=Object.entries(item.fields).filter(([key])=>!key.endsWith('URL')&&key!=='Category')
@@ -20,10 +23,11 @@ function ListingCard({item,section:s,saved}:{saved:ReturnType<typeof useSaved>,i
   const link=location.origin+'/community#'+item.id
   try{await navigator.clipboard.writeText(link);set('Link copied')}catch{set(link)}
  }
- return <details id={item.id} className="hub-card" open={location.hash==='#'+item.id||undefined}>
+ return <details id={item.id} className="hub-card" onToggle={e=>expand(e.currentTarget.open)} open={expanded}>
   <summary><span><small>{item.fields.Category||s.label}{item.day&&'   /   '+s.day+' '+date(item.day)}</small><strong>{item.title}</strong></span><Plus/></summary>
   <div className="hub-story"><p>{item.notes}</p>
    {!!fields.length&&<dl>{fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+   {phase&&expanded&&(saved.state==='ready'?<Participation event={item.id} phase={phase}/>:saved.state==='guest'?<div className="hub-actions"><a href={'/login?event='+encodeURIComponent(item.id)}>Log in for team access →</a></div>:<p>{saved.state==='error'?'Team access unavailable. Please refresh.':'Checking your account…'}</p>)}
    <div className="hub-actions">{url&&<a href={url} target="_blank" rel="noopener noreferrer">{s.cta}<ArrowUpRight size={17}/></a>}
    <button onClick={share}><Share2 size={16}/>{copied==='Link copied'?copied:'Copy link'}</button><SaveButton item={item} saved={saved}/></div>
    {saved.message&&<p role="alert">{saved.message}</p>}
@@ -48,7 +52,7 @@ export default function Community(){
  },[attempt])
  useEffect(()=>{
   function focusListing(){
-   const target=document.getElementById(location.hash.slice(1))
+   const target=document.getElementById(location.hash==='#participate'?'events':location.hash.slice(1))
    if(target instanceof HTMLDetailsElement)target.open=true
    if(target)target.scrollIntoView()
   }

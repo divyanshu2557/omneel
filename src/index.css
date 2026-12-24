@@ -704,3 +704,5 @@ body {
 @media(max-width:1150px){nav .om-brand{width:142px}nav[aria-label="Main navigation"]{gap:10px}nav[aria-label="Main navigation"] a.relative{padding-inline:8px}}
 @media(max-width:400px){nav .om-brand{width:128px}.login .word .om-brand{width:174px}}
 @media(max-width:350px){nav .om-brand{width:105px}nav[aria-label="Main navigation"]{padding-inline:9px}}
+
+@font-face{font-family:Geist;src:url('./geist.woff2');font-weight:100 900;font-display:swap}

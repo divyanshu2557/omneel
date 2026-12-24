@@ -1,3 +1,4 @@
+import {teamService} from './teams.mjs'
 import {makeLimiter} from './limits.mjs'
 import {savedListings} from './listings.mjs'
 import {onboarding} from './hire.mjs'
@@ -24,6 +25,7 @@ export async function accounts(database,verifyEmail){
  await users.insertOne({email,salt,verifier:await hash(password,salt),role:'owner',created:new Date()})
  }else if(owner.role!=='owner')throw Error('Owner address conflicts with an ordinary account')
  const limit=await makeLimiter(database)
+ const teams=teamService(database,work,limit)
  async function identity(user){
   if(user.role==='owner'&&user.email===email)return {email:user.email,role:'owner'}
   if(user.role==='employee'){
@@ -83,6 +85,7 @@ export async function accounts(database,verifyEmail){
  const who=session&&await users.findOne({email:session.email,disabled:{$ne:true}})
  if(!who)return send(401)
  const privileged=who.role==='owner'&&who.email===email
+ if(path==='/api/teams')return teams(req,send,await identity(who))
  if(path==='/api/saved')return savedListings({users,work},who,req,send)
  if(path==='/api/me')return send(200,await identity(who))
  if(path==='/api/work'){

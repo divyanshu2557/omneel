@@ -1,3 +1,5 @@
+import {TeamManager} from './Teams'
+import {stages} from '../competition.mjs'
 import Sponsors from './Sponsors'
 import People from './People'
 import Flows from "./Flows"
@@ -48,7 +50,7 @@ export default function Desk({user,logout}:any){
  const paid=forKind('Expenses').filter(x=>x.status==='Paid'),received=forKind('Income').filter(x=>x.status==='Received')
  const alerts=[...pending,...due.filter(x=>x.day<=today),...notices].filter((x,i,a)=>a.indexOf(x)===i)
  const meta=modules[view],moneyField=meta?.money
- const accessible=owner?['Overview','Approvals','Calendar','Analytics','Workflows','Onboarding','Requests','Members','Website settings','Activity','Archive','Security',...allowed]:['Overview','Calendar',...allowed]
+ const accessible=owner?['Overview','Event teams','Approvals','Calendar','Analytics','Workflows','Onboarding','Requests','Members','Website settings','Activity','Archive','Security',...allowed]:['Overview','Calendar',...allowed]
  async function load(){
   try{
    if(review){const all=JSON.parse(sessionStorage.getItem('company')||'null')||seed();if(!all.some((x:any)=>x.id==='omnix-2027'))all.push(initialEvent());const actor={...user,...staffRights(all,user.email)};sessionStorage.setItem('company',JSON.stringify(all));setRows(all.filter((x:any)=>visible(x,actor)).map((x:any)=>owner?x:{...x,history:[]}))}
@@ -63,7 +65,11 @@ export default function Desk({user,logout}:any){
  async function save(x:any){
   if(busy)return
   if(modules[x.kind].access==='community'){
-   const link=x.kind==='Community events'?'Registration URL':x.kind==='Opportunities'?'Application URL':''
+   if(x.fields['Event phase']==='Results'&&rows.find(row=>row.id===x.id)?.fields['Event phase']!=='Results'&&!confirm('Release saved scores and feedback to each team?'))return
+   const hosted=x.fields['Event phase']
+   if(hosted&&x.fields['Registration URL']){warn('Clear the registration URL to host teams here.');return}
+   if(x.fields['Team limit']&&!/^([1-9]|1[0-2])$/.test(x.fields['Team limit'])){warn('Choose a team limit from 1 to 12.');return}
+   const link=x.kind==='Community events'&&!hosted?'Registration URL':x.kind==='Opportunities'?'Application URL':''
    if(x.status==='Published'&&(!x.notes.trim()||(link&&!x.fields[link]?.trim()))){warn('Add a public description'+(link?' and '+link:'')+' before publishing.');return}
    if(Object.entries(x.fields).some(([k,v])=>k.endsWith('URL')&&v&&!/^https:\/\//i.test(String(v)))){warn('Use HTTPS links only.');return}
   }
@@ -109,6 +115,7 @@ export default function Desk({user,logout}:any){
  <small>Workspace</small>
  <IconButton name="Overview" icon={LayoutDashboard}/>
  {owner&&<IconButton name="Approvals" icon={CheckSquare} badge={pending.length}/>}
+ {owner&&<IconButton name="Event teams" icon={Users}/>}
  <IconButton name="Calendar" icon={CalendarDays}/>
  {owner&&<><IconButton name="Analytics" icon={Activity}/><IconButton name="Workflows" icon={Layers}/></>}
  <small>Modules</small>
@@ -132,7 +139,7 @@ export default function Desk({user,logout}:any){
  {owner?card('Recent activity','Activity',updates(5)):card('Announcements','Announcements',lines(notices))}</div>
  </>:<>
  <div className="spread heading"><h1>{view==='Requests'?'Early access requests':view}</h1>{(meta||['Approvals','Calendar','Activity','Archive'].includes(view))&&<button className="outline" onClick={()=>output(view==='Activity'?activity:results)}><Download/>Export</button>}</div>
- {owner&&view==='Onboarding'?<People rows={main} user={user} refresh={load}/>:view==='Workflows'?<Flows rows={main} user={user} refresh={load}/>:view==='Requests'?<Admin logout={logout} email={user.email}/>:view==='Members'?<Members/>:view==='Website settings'?<Controls/>:view==='Activity'?<section className="box"><p>Record history · Up to 100 changes per record</p>{activity.length?updates(activity.length):empty}</section>:view==='Security'?<section className="box"><h2>Session controls</h2><p>{user.email} · Super Admin</p><p>End all member and employee sessions. They will need to log in again.</p><button className="outline" disabled={review} onClick={async()=>{if(confirm('End all non-owner sessions?')){try{const r=await fetch('/api/revoke',{method:'POST',headers:{'X-Omneel':'1'}});say(r.ok?'Sessions revoked':'Could not revoke sessions')}catch{say('Connection failed')}}}}>Revoke non-owner sessions</button>{review&&<p>Requires the MongoDB server.</p>}</section>:view==='Analytics'?<>
+ {owner&&view==='Event teams'?<TeamManager events={forKind('Community events').filter(x=>x.fields['Event phase'])}/>:owner&&view==='Onboarding'?<People rows={main} user={user} refresh={load}/>:view==='Workflows'?<Flows rows={main} user={user} refresh={load}/>:view==='Requests'?<Admin logout={logout} email={user.email}/>:view==='Members'?<Members/>:view==='Website settings'?<Controls/>:view==='Activity'?<section className="box"><p>Record history · Up to 100 changes per record</p>{activity.length?updates(activity.length):empty}</section>:view==='Security'?<section className="box"><h2>Session controls</h2><p>{user.email} · Super Admin</p><p>End all member and employee sessions. They will need to log in again.</p><button className="outline" disabled={review} onClick={async()=>{if(confirm('End all non-owner sessions?')){try{const r=await fetch('/api/revoke',{method:'POST',headers:{'X-Omneel':'1'}});say(r.ok?'Sessions revoked':'Could not revoke sessions')}catch{say('Connection failed')}}}}>Revoke non-owner sessions</button>{review&&<p>Requires the MongoDB server.</p>}</section>:view==='Analytics'?<>
  <div className="duo"><section className="box"><h2>Cash flow · last 6 weeks</h2><p>Received income and paid expenses in INR</p>
  {Array.from({length:6},(_,i)=>{const from=dateKey(new Date(Date.now()-(41-i*7)*86400000)),to=dateKey(new Date(Date.now()-(35-i*7)*86400000)),within=(x:any)=>x.day>=from&&x.day<=to
  const a=sum(received.filter(within)),b=sum(paid.filter(within)),max=Math.max(1,sum(received),sum(paid))
@@ -153,7 +160,7 @@ export default function Desk({user,logout}:any){
  {modal&&<Panel name={modal==='edit'?(draft.id?draft.kind:'New · '+draft.kind):modal} close={()=>pop('')}>
  {modal==='edit'?<form onSubmit={e=>{e.preventDefault();save(draft)}}>
  {draft.kind==='Employees'&&owner&&<p>Active employees in PR or Public Relations can publish community content. Grant outreach access only to trusted PR staff to manage private sponsors, outreach templates and editorial records. Changing the account email clears this grant.</p>}
- {publishing&&<p>All content below is public when published. Include a description and an HTTPS link for events and opportunities. Leave unknown dates blank.</p>}
+ {publishing&&<p>All content below is public when published. Add a description. Use HTTPS links for external events and applications. Leave unknown dates blank.</p>}
  {field('title',dm.label,'text',false,!editor&&!!draft.id)}
  <div className="grid2">{field('day',publishing?(draft.kind==='Opportunities'?'Application deadline':draft.kind==='Community events'?'Start date':'Announcement date'):draft.kind==='Leave'?'Start date':['Tasks','Projects'].includes(draft.kind)?'Due date':'Date','date',false,!editor&&!!draft.id)}
  <label>Status<select disabled={!editor&&(!draft.id||locked)} value={draft.status} onChange={e=>update('status',e.target.value)}>{dm.status.map((s:string)=><option key={s}>{s}</option>)}</select></label></div>
@@ -162,7 +169,12 @@ export default function Desk({user,logout}:any){
  <datalist id="people">{employees.map(e=><option key={e.id} value={e.email}>{e.title}</option>)}</datalist>
  <datalist id="projects">{projects.map(e=><option key={e.id} value={e.title}/>)}</datalist>
  {dm.money&&field('amount','Amount (₹)','number',false,locked)}
- {dm.fields.map((k:string)=>k==='Outreach access'?<label key={k}>Outreach access<select disabled={!owner} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value})}><option value="">No access</option><option value="Granted">Granted</option></select></label>:publishing&&['Tracks','Schedule','Submission requirements','Judging criteria','Rules','Rewards','Sponsors','FAQ','Eligibility','Responsibilities','Benefits','Selection process'].includes(k)?<label key={k}>{k}<textarea rows={3} maxLength={700} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value})}/></label>:field(k,k,k.endsWith('URL')?'url':['Next follow-up','End date'].includes(k)?'date':'text',true,!editor&&(!!draft.id||k==='Response'||dm.access==='clock')))}
+ {dm.fields.map((k:string)=>k==='Event phase'?<label key={k}>Event phase<select disabled={!owner&&draft.fields[k]==='Results'} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value,'Team limit':e.target.value?draft.fields['Team limit']||'4':''})}>
+ <option value="" disabled={!!rows.find(x=>x.id===draft.id)?.fields[k]}>External registration</option>
+ {stages.map(stage=><option key={stage} disabled={stage==='Results'&&!owner}>{stage}</option>)}</select>
+ <small>Choose Registration to host teams here. Move through phases manually. Only Super Admin releases results. A hosted event cannot switch back to external registration.</small></label>
+ :k==='Team limit'&&!draft.fields['Event phase']||k==='Registration URL'&&draft.fields['Event phase']&&!draft.fields[k]?null
+ :k==='Outreach access'?<label key={k}>Outreach access<select disabled={!owner} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value})}><option value="">No access</option><option value="Granted">Granted</option></select></label>:publishing&&['Tracks','Schedule','Submission requirements','Judging criteria','Rules','Rewards','Sponsors','FAQ','Eligibility','Responsibilities','Benefits','Selection process'].includes(k)?<label key={k}>{k}<textarea rows={3} maxLength={700} value={draft.fields[k]||''} onChange={e=>update('fields',{...draft.fields,[k]:e.target.value})}/></label>:field(k,k,k.endsWith('URL')?'url':['Next follow-up','End date'].includes(k)?'date':'text',true,!editor&&(!!draft.id||k==='Response'||dm.access==='clock')))}
  <label>{publishing?'Public description':draft.kind==='Discussions'?'Conversation':'Notes'}<textarea rows={4} value={draft.notes} maxLength={4500} disabled={locked} onChange={e=>update('notes',e.target.value)}/></label>
  {locked&&dm.access==='discussion'&&draft.status==='Open'&&<label>Reply<input required maxLength={500} value={draft.reply||''} onChange={e=>update('reply',e.target.value)}/></label>}
  {draft.id&&['Invoices','Payroll','Certificates','Employees'].includes(draft.kind)&&<button type="button" className="outline" onClick={()=>window.print()}>Print record</button>}

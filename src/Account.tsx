@@ -2,7 +2,8 @@ import Member from './Saved'
 import {useState,useEffect} from 'react'
 import {review} from './Controls'
 import {Brand} from './components/Brand'
-import Desk from './Desk'
+import {lazy} from 'react'
+const Desk=lazy(()=>import('./Desk'))
 type Person={email:string,role:string,disabled?:boolean,created?:string}
 const owner='owner@example.com',samplePassword='OMNIX-preview'
 export const local=()=>JSON.parse(sessionStorage.getItem('members')||'[{"email":"employee@example.com","role":"employee"}]')
@@ -47,6 +48,10 @@ export function Members(){
 export default function Account(){
  const [reset,recover]=useState(false),[challenge,check]=useState(false),[code,pin]=useState('')
  const [person,enter]=useState<Person|null>(null),[signup,mode]=useState(false),[email,address]=useState(''),[password,pass]=useState(''),[show,reveal]=useState(false),[busy,wait]=useState(true),[error,warn]=useState('')
+ useEffect(()=>{
+  const event=new URLSearchParams(location.search).get('event')
+  if(person&&event&&/^[a-z0-9-]{1,64}$/i.test(event))location.replace('/community#'+event)
+ },[person])
  const [offline,unavailable]=useState(false)
  useEffect(()=>{
  let active=true
