@@ -13,7 +13,7 @@ async function proof(pass:string,salt:string){
 }
 export async function api(path:string,method='GET',body?:object){
  const res=await fetch('/api/'+path,{method,headers:{'X-Omneel':'1','Content-Type':'application/json'},body:body&&JSON.stringify(body)})
- if(!res.ok)throw Error(res.status===429?'Too many attempts. Try again in a minute.':res.status===409?'Account unavailable. Try signing in.':res.status===401?'Check your email and password.':'Unable to complete this action. Please try again.')
+ if(!res.ok)throw Error(res.status===503?'The workspace is temporarily unavailable. Please retry in a moment.':res.status===429?'Too many attempts. Try again in a minute.':res.status===409?'Account unavailable. Try signing in.':res.status===401?'Check your email and password.':'Unable to complete this action. Please try again.')
  return res.json()
 }
 export function Members(){
@@ -46,7 +46,23 @@ export function Members(){
 export default function Account(){
  const [reset,recover]=useState(false),[challenge,check]=useState(false),[code,pin]=useState('')
  const [person,enter]=useState<Person|null>(null),[signup,mode]=useState(false),[email,address]=useState(''),[password,pass]=useState(''),[show,reveal]=useState(false),[busy,wait]=useState(true),[error,warn]=useState('')
- useEffect(()=>{(async()=>{try{const p=review?JSON.parse(sessionStorage.getItem('me')||'null'):await api('me');if(p?.email)enter(p)}catch{}finally{wait(false)}})()},[])
+ const [offline,unavailable]=useState(false)
+ useEffect(()=>{
+ let active=true
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),10000)
+ async function checkSession(){
+ try{
+ const response=review?null:await fetch('/api/me',{signal:controller.signal})
+ if(response?.status===401)return
+ if(response&&!response.ok)throw Error()
+ const p=response?await response.json():JSON.parse(sessionStorage.getItem('me')||'null')
+ if(active&&p?.email)enter(p)
+ }catch{if(active)unavailable(true)}finally{clearTimeout(timer);if(active)wait(false)}
+ }
+ checkSession()
+ return ()=>{active=false;controller.abort();clearTimeout(timer)}
+ },[])
  async function login(){
  wait(true);warn('')
  try{
@@ -74,11 +90,11 @@ export default function Account(){
  try{if(review)sessionStorage.removeItem('me');else await api('logout','POST');location.replace('/login/')}catch{alert('Sign out failed. Please reconnect and try again.')}
  }
  if(person&&['owner','employee'].includes(person.role))return <Desk logout={logout} user={person}/>
- if(person)return <main className="member"><section><div className="mb-8"><Brand light full/></div><h1>Welcome to OMNIX</h1><p>{person.email}</p><p>Your account is ready. Your workspace will appear here when it launches.</p><a href="/">Company website</a><button onClick={logout}>Sign out</button></section></main>
+ if(person)return <main className="member"><section><div className="mb-8"><Brand light full/></div><h1>Welcome to OMNIX</h1><p>{person.email}</p><p>Your account is ready. An administrator can grant employee access after onboarding.</p><a href="/">Company website</a><button onClick={logout}>Sign out</button></section></main>
  return <main className="login">
  <aside><a href="/" className="word"><Brand light/></a>
  <svg aria-hidden="true" viewBox="-300 -300 600 600" className="orbit">{Array.from({length:88},(_,i)=><ellipse key={i} cx={75*Math.cos(i*Math.PI/44)} cy={75*Math.sin(i*Math.PI/44)} rx="187" ry="91" transform={'rotate('+i*360/88+')'} stroke="white" strokeOpacity=".57" fill="none" strokeWidth=".88"/>)}</svg><div className="mono">OMNIX &nbsp; / &nbsp; WORKSPACE</div></aside>
- <section><form onSubmit={e=>{e.preventDefault();login()}}>
+ <section>{offline?<div className="max-w-md"><div className="mono">OMNIX workspace</div><h1>Sign-in is temporarily unavailable</h1><p role="status">We couldn’t reach the account service. Try again or return to the company website.</p><button className="enter" onClick={()=>location.reload()}>Try again</button><a className="back" href="/">Back to company website</a></div>:<form onSubmit={e=>{e.preventDefault();login()}}>
  <div className="mono">OMNIX workspace</div><h1>{challenge?'Check your email':reset?'Reset password':signup?'Create account':'Welcome back'}</h1>
  <p>{challenge?'If eligible, you will receive an eight-digit code at '+email+'. It expires in ten minutes.':reset?'Enter your email and choose a new password.':signup?'Join the OMNIX workspace.':'Log in to your OMNIX account.'}</p>
  {challenge?<div className="entry"><input aria-label="Email code" required autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" placeholder="Eight-digit code" maxLength={8} value={code} onChange={e=>pin(e.target.value)}/></div>:<><label htmlFor="email">Email address</label><div className="entry"><input id="email" required type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={e=>address(e.target.value)}/></div>
@@ -87,5 +103,5 @@ export default function Account(){
  {!review&&!signup&&<button type="button" disabled={busy} onClick={()=>{recover(!challenge&&!reset);check(false);pin('');pass('');warn('');reveal(false)}}>{challenge||reset?'Back to login':'Forgot password?'}</button>}
  {!reset&&<div className="text-center">{signup?'Already registered?':'New to OMNIX?'} <button type="button" className="font-semibold text-cobalt-500" disabled={busy} onClick={()=>{check(false);pin('');mode(!signup);pass('');warn('');reveal(false)}}>{signup?'Log in':'Create account'}</button></div>}
  {review&&<div className="demo mt-6">Demo only. Use fictional details. Accounts last in this tab.{!signup&&<button type="button" className="block mt-2 font-semibold underline" onClick={()=>{address(owner);pass(samplePassword);warn('')}}>Fill sample account</button>}{!signup&&<button type="button" className="block mt-2 font-semibold underline" onClick={()=>{address('employee@example.com');pass(samplePassword);warn('')}}>Fill employee sample</button>}</div>}
- <a href="/" className="back">Back to company website</a></form></section></main>
+ <a href="/" className="back">Back to company website</a></form>}</section></main>
 }

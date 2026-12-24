@@ -2,7 +2,7 @@ import Sponsors from './Sponsors'
 import People from './People'
 import Flows from "./Flows"
 import {useState,useEffect,useRef} from 'react'
-import {LayoutDashboard,Users,BriefcaseBusiness,Code2,CalendarDays,Wallet,FileCheck2,Search,Plus,ChevronDown,ChevronRight,Menu,X,LogOut,CheckSquare,Layers,Clock3,Bell,Settings2,Sun,Moon,Globe2,History,Archive,ShieldCheck,FolderKanban,Command,Download,SlidersHorizontal,Building2,ClipboardList,Check,Activity,RefreshCw} from 'lucide-react'
+import {LayoutDashboard,Users,BriefcaseBusiness,Code2,CalendarDays,Wallet,FileCheck2,Search,Plus,ChevronDown,ChevronRight,Menu,X,LogOut,CheckSquare,Layers,Clock3,Bell,Sun,Moon,Globe2,History,Archive,ShieldCheck,FolderKanban,Download,Building2,ClipboardList,Activity,RefreshCw} from 'lucide-react'
 import {modules,visible,change} from '../workspace.mjs'
 import {review,Controls} from './Controls'
 import {Members} from './Account'
@@ -92,7 +92,7 @@ export default function Desk({user,logout}:any){
  const activity=rows.flatMap(x=>(x.history||[]).map((h:any)=>({...h,x}))).sort((a,b)=>b.at.localeCompare(a.at))
  const dm=draft&&modules[draft.kind],locked=!owner&&draft?.id&&dm?.access!=='task'
  const update=(k:string,v:any)=>edit({...draft,[k]:v})
- const field=(k:string,label:string,type='text',extra=false,disabled=false)=><label key={k}>{label}<input type={type} step={type==='number'?'0.01':undefined} min={type==='number'?0:undefined} list={k==='email'?'people':k==='Project'?'projects':undefined} required={k==='title'||k==='amount'} maxLength={extra?700:k==='title'?150:300} disabled={disabled} value={(extra?draft.fields[k]:draft[k])??''} onChange={e=>extra?update('fields',{...draft.fields,[k]:e.target.value}):update(k,e.target.value)}/></label>
+ const field=(k:string,label:string,type='text',extra=false,disabled=false)=><label key={k}>{label}<input type={type} step={type==='number'?'0.01':undefined} min={type==='number'?0:undefined} list={['Poster','LinkedIn post'].includes(k)?'creative-stages':k==='email'?'people':k==='Project'?'projects':undefined} required={k==='title'||k==='amount'} maxLength={extra?700:k==='title'?150:300} disabled={disabled} value={(extra?draft.fields[k]:draft[k])??''} onChange={e=>extra?update('fields',{...draft.fields,[k]:e.target.value}):update(k,e.target.value)}/></label>
  const updates=(n:number)=>activity.slice(0,n).map((a,i)=><button key={i} className="record" onClick={()=>show(a.x)}><span className="tile blue"><Activity/></span><span className="grow"><b>{a.action} · {a.x.title}</b><small>{a.by} · {new Date(a.at).toLocaleString('en-IN')}</small></span></button>)
  return <div className={'desk '+(light?'day ':'')+(mobile?'drawer':'')}>
  {mobile&&<button aria-label="Close navigation" className="veil" onClick={()=>menu(false)}/>}
@@ -112,7 +112,7 @@ export default function Desk({user,logout}:any){
  <button aria-label="Toggle theme" onClick={()=>{theme(!light);localStorage.setItem('deskTheme',light?'dark':'light')}}>{light?<Moon/>:<Sun/>}</button>
  <button className="bell" aria-label="Notifications" onClick={()=>pop('Notifications')}><Bell/>{alerts.length>0&&<i/>}</button>
  <button className="primary" onClick={()=>{if(meta&&permitted(view))add(view);else {search('');pop('Create record')}}}><Plus/>New</button></header>
- <div className="work">
+ <div className="work" key={view}>
  {view==='Overview'?<>
  <div className="welcome"><Ribbon/><div><small>{new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Kolkata'})}</small><h1>Welcome back{review&&owner?', Divyanshu':''}</h1><p>{owner?pending.length+' items awaiting review':tasks.filter(x=>!done(x)).length+' open tasks'} · {due.filter(x=>x.day===today).length} due today</p></div></div>
  <div className="metrics">{metrics.map(([Icon,title,value,target]:any,i)=><button key={title} onClick={()=>{nav(target);if(title==='Tasks completed')filterBy('Done');if(title==='Active employees')filterBy('Active')}}><span className={'tile '+['blue','violet','green','amber'][i]}><Icon/></span><small>{title}</small><b>{value}</b></button>)}</div>
@@ -133,7 +133,7 @@ export default function Desk({user,logout}:any){
  {card('Sales pipeline','Leads',modules.Leads.status.map((s:string)=><p key={s}>{s} · {money(sum(forKind('Leads').filter(x=>x.status===s)))}</p>))}</div>
  </>:<>
  <div className="toolbar"><input type="search" value={q} placeholder="Search records" onChange={e=>search(e.target.value)}/><select value={filter} aria-label="Filter status" onChange={e=>filterBy(e.target.value)}><option value="">All statuses</option>{Array.from(new Set(list.map(x=>x.status))).map(s=><option key={s}>{s}</option>)}</select>{meta&&<button className="outline" onClick={()=>kanban(!board)}><Layers/>{board?'List':'Board'}</button>}</div>
- {view==='Sponsors'&&owner&&<Sponsors rows={results} edit={edit} custom={forKind('Outreach templates').filter(x=>x.status==='Active')}/>}
+ {view==='Sponsors'&&owner&&<Sponsors rows={results} edit={show} custom={forKind('Outreach templates').filter(x=>x.status==='Active')}/>}
  {view==='Calendar'&&<p>Upcoming and overdue work, ordered by date.</p>}
  {meta&&board?<div className="board">{meta.status.map((s:string)=><section key={s} className="box"><h2>{s}</h2>{lines(results.filter(x=>x.status===s))}</section>)}</div>:<section className="box tablebox">{results.length?results.map(x=><button key={x.id} className="rowitem" onClick={()=>show(x)}><span><b>{x.title}</b><small>{meta?staffName(x.email):x.kind}</small></span>{status(x.status)}<small>{fmt(x.day)}</small>{moneyField&&<b>{money(x.amount)}</b>}<ChevronRight/></button>):empty}</section>}
  </>}
@@ -146,10 +146,11 @@ export default function Desk({user,logout}:any){
  <div className="grid2">{field('day',draft.kind==='Leave'?'Start date':['Tasks','Projects'].includes(draft.kind)?'Due date':'Date','date',false,!owner&&!!draft.id)}
  <label>Status<select disabled={!owner&&(!draft.id||locked)} value={draft.status} onChange={e=>update('status',e.target.value)}>{dm.status.map((s:string)=><option key={s}>{s}</option>)}</select></label></div>
  {owner&&field('email',['assigned','task','clock','request'].includes(dm.access)?'Employee account email':'Contact email','email')}
+ <datalist id="creative-stages">{['Not started','Draft','In review','Approved','Published'].map(stage=><option key={stage} value={stage}/>)}</datalist>
  <datalist id="people">{employees.map(e=><option key={e.id} value={e.email}>{e.title}</option>)}</datalist>
  <datalist id="projects">{projects.map(e=><option key={e.id} value={e.title}/>)}</datalist>
  {dm.money&&field('amount','Amount (₹)','number',false,locked)}
- {dm.fields.map((k:string)=>field(k,k,k.endsWith('URL')?'url':['Next follow-up','End date'].includes(k)?'date':'text',false,!owner&&(!!draft.id||k==='Response'||dm.access==='clock')))}
+ {dm.fields.map((k:string)=>field(k,k,k.endsWith('URL')?'url':['Next follow-up','End date'].includes(k)?'date':'text',true,!owner&&(!!draft.id||k==='Response'||dm.access==='clock')))}
  <label>{draft.kind==='Discussions'?'Conversation':'Notes'}<textarea rows={4} value={draft.notes} maxLength={4500} disabled={locked} onChange={e=>update('notes',e.target.value)}/></label>
  {locked&&dm.access==='discussion'&&draft.status==='Open'&&<label>Reply<input required maxLength={500} value={draft.reply||''} onChange={e=>update('reply',e.target.value)}/></label>}
  {draft.id&&['Invoices','Payroll','Certificates','Employees'].includes(draft.kind)&&<button type="button" className="outline" onClick={()=>window.print()}>Print record</button>}

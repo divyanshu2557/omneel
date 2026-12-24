@@ -33,3 +33,12 @@ import {onboarding} from './hire.mjs'
  }
  console.log('Onboarding profile, assignment and permission checks passed')
 }
+
+{
+ const actor={role:'owner',email:'owner@example.com'}
+ const fields={Contact:'Example','Next follow-up':'2026-12-25',Contribution:'Credits',Poster:'Draft','LinkedIn post':'Approved'}
+ const initial=change({kind:'Sponsors',title:'Example Studio',status:'Interested',fields},null,actor)
+ const saved=change({...initial,fields:{...initial.fields,Poster:'Published'}},initial,actor)
+ for(const [k,v] of Object.entries({...fields,Poster:'Published'}))if(saved.fields[k]!==v)throw Error('Lost sponsor field '+k)
+ console.log('Sponsor field updates and retention passed')
+}
