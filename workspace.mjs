@@ -96,6 +96,11 @@ export function change(input,old,user,now=new Date().toISOString()){
  }
  if(!old&&m.access==='clock'){item.fields={Start:now,End:''};item.status='Checked in';item.day=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Asia/Kolkata'})}
  if(item.kind==='Employees'){
+ const portrait=input.portrait??old?.portrait
+ if(portrait){
+ if(typeof portrait!=='string'||portrait.length>40000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(portrait))bad()
+ item.portrait=portrait
+ }
  const assigned=item.email&&item.fields.Department
  const previous=old?.fields['Employee ID']
  item.fields['Employee ID']=previous||(assigned?'OM-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase():'')

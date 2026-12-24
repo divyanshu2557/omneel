@@ -1,3 +1,4 @@
+import {Portrait} from './Card'
 import {Badge} from './Badge'
 import {TeamManager} from './Teams'
 import {stages} from '../competition.mjs'
@@ -162,6 +163,7 @@ export default function Desk({user,logout}:any){
  {modal&&<Panel name={modal==='edit'?(draft.id?draft.kind:'New · '+draft.kind):modal} close={()=>pop('')}>
  {modal==='edit'?<form onSubmit={e=>{e.preventDefault();save(draft)}}>
  {draft.kind==='Employees'&&rows.find(x=>x.id===draft.id)?.badgeToken&&<Badge profile={rows.find(x=>x.id===draft.id)} replace={owner?()=>{if(confirm('Replace the QR and invalidate the old printed code?'))save({...draft,reissueBadge:true})}:undefined}/>}
+ {draft.kind==='Employees'&&owner&&<Portrait value={draft.portrait} update={v=>update('portrait',v)}/>}
  {draft.kind==='Employees'&&owner&&<p>Assign an employee account and department to issue an ID and QR automatically. Active employees in PR or Public Relations can publish community content. Grant outreach access only to trusted PR staff to manage private sponsors, outreach templates and editorial records. Changing the account email clears this grant.</p>}
  {publishing&&<p>All content below is public when published. Add a description. Use HTTPS links for external events and applications. Leave unknown dates blank.</p>}
  {field('title',dm.label,'text',false,!editor&&!!draft.id)}

@@ -1,3 +1,4 @@
+import {Card} from './Card'
 import {useEffect,useState,useRef} from 'react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Brand} from './components/Brand'
@@ -19,13 +20,14 @@ export function Badge({profile,replace}:{profile:any;replace?:()=>void}){
   a.download=id+'-QR.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
  return <div>
- <div className="mx-auto max-w-sm rounded-2xl bg-[#faf7ef] p-6 text-center text-[#17191e]">
- <Brand/><div className="mt-5 border-y border-black/20 py-2 text-xs tracking-widest">EMPLOYEE ID</div>
+ <Card profile={profile}/>
+ <div className="mt-4 mx-auto max-w-sm rounded-2xl bg-[#faf7ef] p-6 text-center text-[#17191e]">
+ <Brand/><div className="mt-5 border-y border-black/20 py-2 text-xs tracking-widest">EMPLOYEE VERIFICATION</div>
  <Identity data={{id,name:profile.title,position:profile.fields.Position,department:profile.fields.Department}}/>
  <QRCodeSVG ref={qr} className="mx-auto" value={url} size={180} level="M" marginSize={4}/>
  <a href={url} target="_blank" rel="noreferrer" className="underline">{review?'Preview only':'Verify employee ↗'}</a>
  </div>
- <div className="flex flex-wrap gap-3 py-3"><button type="button" className="outline" onClick={download}>Download QR</button>
+ <div className="flex flex-wrap gap-3 py-3"><button type="button" className="outline" onClick={download}>Download verification QR</button>
  {replace&&<button type="button" className="outline" onClick={replace}>Replace QR</button>}</div>
  </div>
 }
