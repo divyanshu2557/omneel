@@ -52,6 +52,7 @@ export function visible(x,user){
  if(user.role==='owner')return true
  if(user.role!=='employee'||x.archived)return false
  const a=modules[x.kind]?.access
+ if(a==='community')return user.pr===true
  return a==='shared'||a==='discussion'||(a==='published'&&x.status==='Published')||(['task','request','assigned','clock'].includes(a)&&x.email===user.email)
 }
 export function change(input,old,user,now=new Date().toISOString()){
@@ -63,7 +64,17 @@ export function change(input,old,user,now=new Date().toISOString()){
  let item={kind:input.kind,title:clean(input.title,150),notes:clean(input.notes||'',4500),email:clean(input.email||'').toLowerCase(),status:clean(input.status),day:clean(input.day||'',10),amount:m.money?Number(input.amount):0,fields:{},archived:!!input.archived}
  if(!item.title||!m.status.includes(item.status)||!Number.isFinite(item.amount)||item.amount<0||item.amount>1e12||item.day&&!/^\d{4}-\d{2}-\d{2}$/.test(item.day))bad()
  for(const f of m.fields)item.fields[f]=clean(input.fields?.[f]||'',700)
- if(!admin){
+ if(m.access==='community'){
+ if(!admin&&!user.pr)bad()
+ item.email=''
+ for(const [k,v] of Object.entries(item.fields)){
+ if(k.endsWith('URL')&&v){
+ const url=new URL(v)
+ if(!/^https:\/\//i.test(v)||url.protocol!=='https:'||url.username||url.password)bad()
+ }
+ }
+ if(item.status==='Published'&&(!item.notes||(item.kind===channels[1]&&!item.fields['Application URL'])||(item.kind===channels[0]&&!item.fields['Registration URL'])))bad()
+ }else if(!admin){
  if(!old){
  if(!['request','clock','discussion'].includes(m.access))bad()
  item.email=user.email;item.archived=false;item.status=m.status[0]
@@ -90,3 +101,29 @@ add('Technology','Agents','Agent',active,'Model|Purpose|Permissions|Evaluation U
 add('Governance','Policies','Policy','Draft|Published|Closed','Version|Policy URL','published')
 add('Founder','Risk register','Risk','Identified|Mitigating|Monitoring|Closed','Likelihood|Impact|Mitigation')
 add('Business','Editorial','Post','Draft|Review|Ready|Published','Channel|Campaign|Asset URL|Published URL')
+
+export const channels=['Community events','Opportunities','Community updates']
+const stages='Draft|Review|Published|Closed'
+add('Community',channels[0],'Event name',stages,'Category|Format|Venue|Start time (IST)|End date|Registration deadline|Eligibility|Team size|Entry fee|Tracks|Schedule|Submission requirements|Judging criteria|Rules|Rewards|Sponsors|FAQ|Public contact|Registration URL','community')
+add('Community',channels[1],'Opportunity',stages,'Category|Organisation|Location|Duration|Eligibility|Responsibilities|Benefits|Selection process|Public contact|Application URL','community')
+add('Community',channels[2],'Headline',stages,'Category|Read more URL','community')
+
+export function isPR(profile){
+ return profile?.kind==='Employees' && !profile.archived && profile.status==='Active' &&
+ /^(pr|public relations)$/i.test(profile.fields?.Department?.trim()||'')
+}
+export function initialEvent(){
+ const event=change({kind:channels[0],title:'OMNIX Hackathon 2027',status:'Published',
+ day:'2027-03-07',
+ notes:'48 Hours of Innovation is an online hackathon hosted by OMNEEL TECH PRIVATE LIMITED. Build a working software prototype in 48 hours. Check Unstop for registration access, deadlines and submission instructions.',
+ fields:{Category:'Hackathon',Format:'Online',Venue:'Unstop',Eligibility:'Students and early-career developers across India','Team size':'Solo or teams of up to 4',Schedule:'48 hours',Rewards:'Internship opportunities, certificates of excellence, participation letters and digital participation certificates.', 'Registration URL':'https://unstop.com/o/jbhINVT'}
+ },null,{role:'owner',email:'System'})
+ return {...event,id:'omnix-2027',updated:'',history:[]}
+}
+export function publicListings(rows){
+ const data=rows.some(x=>x.id==='omnix-2027')?rows:[...rows,initialEvent()]
+ return data.filter(x=>channels.includes(x.kind)&&!x.archived&&x.status==='Published')
+ .sort((a,b)=>b.updated.localeCompare(a.updated))
+ .map(({kind,id,title,notes,day,fields})=>({kind,id,title,notes,day,
+ fields:Object.fromEntries(modules[kind].fields.filter(k=>fields[k]).map(k=>[k,fields[k]]))}))
+}

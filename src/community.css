@@ -1,0 +1,39 @@
+.hub{background:#faf9f4;color:#131722;min-height:100vh;--blue:#2745df;overflow-wrap:anywhere}
+.hub-wrap{width:min(1160px,90%);margin:auto}
+.hub header>div,.hub footer,.hub nav>div,.hub-hero>div,.hub summary{display:flex;align-items:center;justify-content:space-between}
+.hub header>div{height:78px}.hub header a:last-child,.hub-actions>*,.hub-hero a,.hub h2,.hub label{display:inline-flex;align-items:center;gap:10px}
+.hub header a:last-child{border:1px solid;padding:9px 16px;color:var(--blue);font-weight:600}
+.hub-hero{background:radial-gradient(ellipse at 86% 62%,#1936ab,transparent 52%),#090f27;color:white;overflow:hidden}
+.hub-hero>div{padding:68px 0;position:relative;isolation:isolate}
+.hub small{font:600 12px monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--blue)}
+.hub-hero small{color:#bbc9ff}
+.hub h1{font-size:clamp(50px,6.5vw,94px);line-height:1;letter-spacing:-.068em;font-weight:600;margin:20px 0}
+.hub h1 em{font-style:normal;color:#aebfff}
+.hub-hero p{max-width:490px;font-size:19px;color:#d2d9f2;line-height:1.55}
+.hub-hero a,.hub-actions a{margin-top:28px;background:#fff;color:#101531;font-weight:600;padding:13px 21px;gap:24px}
+.hub-art{width:33%;aspect-ratio:1;position:absolute;right:0;display:grid;place-items:center;z-index:-1;background:radial-gradient(#b8cdff55 1px,transparent 1px) center/16px 16px;mask-image:radial-gradient(black 62%,transparent 73%)}
+.hub-art>*{position:absolute;border-radius:50%}.hub-art i{width:88%;height:88%;border:1px solid #bed6ff80}.hub-art i:nth-child(2){width:63%;height:63%;border-style:dashed;animation:hub-spin 60s linear infinite}.hub-art i:nth-child(3){width:40%;height:40%}
+.hub-art>svg,.hub-art span{background:#e7eeff;color:#1837bd;box-shadow:0 0 36px #6284ff;width:24%;height:24%;padding:5%}
+.hub-art span{width:14%;height:14%;padding:3%;background:#142980;color:white;border:1px solid #90aeff;display:grid;place-items:center}
+.hub-art span svg{width:100%;height:100%}.hub-art span:nth-of-type(1){left:14%;top:20%}.hub-art span:nth-of-type(2){right:10%;top:35%}.hub-art span:nth-of-type(3){left:25%;bottom:14%}.hub-art span:nth-of-type(4){right:20%;bottom:19%}
+@keyframes hub-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hub-art i{animation:none!important}}
+.hub nav{border-bottom:1px solid #dbdcd8;background:white}
+.hub nav>div{gap:32px;justify-content:flex-start;flex-wrap:wrap;padding:16px 0;font-weight:600}
+.hub label{margin-left:auto;padding:9px 13px;background:#f4f5f8;font-size:15px;font-weight:400}
+.hub input{min-width:0;width:100%}
+.hub section{display:grid;grid-template-columns:32% minmax(0,1fr);padding:45px 0;border-bottom:1px solid #d8d9da;align-items:start}
+.hub h2{font-size:clamp(24px,2.4vw,34px);font-weight:600;letter-spacing:-.045em}.hub h2 svg,.hub summary svg{color:var(--blue);flex:none}
+.hub-card,.hub-empty{background:white;border:1px solid #dcdeda;padding:24px 28px}
+.hub-empty{color:#555d6d;background:transparent;border-style:dashed}
+.hub-card+.hub-card{margin-top:14px}
+.hub summary{list-style:none;cursor:pointer;gap:16px}
+.hub summary::-webkit-details-marker{display:none}.hub summary strong{display:block;font-size:clamp(23px,2vw,30px);letter-spacing:-.04em;line-height:1.2;margin-top:9px}
+.hub summary svg{transition:transform .2s}.hub-card[open] summary svg{transform:rotate(45deg)}
+.hub-story{margin-top:20px;line-height:1.65;color:#434957}
+.hub-story p,.hub dd{white-space:pre-wrap}.hub dl{margin:22px 0}.hub dl div{display:grid;grid-template-columns:30% 1fr;gap:12px;border-top:1px solid #e4e6ee;padding:12px 0}
+.hub dt{font-weight:600;color:#131722}
+.hub-actions{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px}.hub-actions a{background:var(--blue);margin:0;color:white}
+.hub button{cursor:pointer}.hub footer{padding:30px 0;font-size:15px}.hub nav a:hover,.hub footer a:hover,.hub summary:hover strong{color:var(--blue)}
+@media(max-width:850px){.hub section{grid-template-columns:100%;gap:15px;padding:28px 0}.hub nav>div{gap:16px;justify-content:space-between}.hub label{width:100%}.hub-hero p{max-width:60%}.hub-art{width:36%;right:-4%}}
+@media(max-width:600px){.hub header>div{height:66px}.hub .om-brand{width:134px}.hub-hero>div{padding:38px 0}.hub-art{width:145px;right:-19px;bottom:-8px}.hub-hero p{font-size:16px;max-width:100%}.hub h1{font-size:12vw}.hub-hero a{padding:11px 14px;gap:8px;font-size:14px;margin-top:36px}.hub nav>div{font-size:14px;gap:12px}.hub-card,.hub-empty{padding:18px}.hub dl div{display:block}.hub small{font-size:10px}.hub footer{font-size:13px}}

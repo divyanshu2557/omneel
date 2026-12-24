@@ -1,3 +1,4 @@
+import {channels,publicListings} from './workspace.mjs'
 import {createVerifier,smtp} from './verification.mjs'
 import {accounts} from './accounts.mjs'
 import {MongoClient,ObjectId} from 'mongodb'
@@ -28,6 +29,10 @@ return async(req,res)=>{
  const send=(status,data={})=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  try{
  const path=req.url.split('?')[0],method=req.method
+ if(path==='/api/community'&&method==='GET'){
+ const rows=await client.db('omneel').collection('workspace').find({kind:{$in:channels},$or:[{status:'Published',archived:false},{id:'omnix-2027'}]},{projection:{_id:0,history:0,email:0}}).toArray()
+ return send(200,publicListings(rows))
+ }
  if(path==='/api/site'&&method==='GET')return send(200,await getSite())
  if(path==='/api/requests'||path==='/api/admin'){
  requestsIndex??=db.createIndex({created:-1}).catch(e=>{requestsIndex=undefined;throw e})

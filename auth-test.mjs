@@ -49,3 +49,13 @@ assert.equal(tables.workspace[0].email,'member@example.com')
 assert.equal(await write(member.next,{...tables.workspace[0],status:'Approved'}),400)
 assert.equal(await write(member.next,{...request,kind:'Strategy',status:'Planned'}),400)
 console.log('Server checks passed for member and employee access')
+
+const story={kind:'Opportunities',id:'',title:'Internship',status:'Published',notes:'Public brief',fields:{'Application URL':'https://example.org/apply'}}
+assert.equal(await write(member.next,{...story,pr:true}),400)
+const profile={kind:'Employees',email:'member@example.com',status:'Active',archived:false,fields:{Department:'Public Relations'}}
+tables.workspace.push(profile)
+assert.equal(await write(member.next,story),200)
+assert.equal(await write(member.next,{...request,kind:'Strategy',status:'Planned'}),400)
+profile.status='Offboarded'
+assert.equal(await write(member.next,story),400)
+console.log('PR authorization and revocation checks passed')

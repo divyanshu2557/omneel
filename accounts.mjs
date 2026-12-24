@@ -1,5 +1,5 @@
 import {onboarding} from './hire.mjs'
-import {visible,change} from "./workspace.mjs"
+import {visible,change,isPR,channels,initialEvent} from "./workspace.mjs"
 import {scrypt,randomBytes,timingSafeEqual,createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 const derive=promisify(scrypt)
@@ -76,8 +76,10 @@ export async function accounts(database,verifyEmail){
  if(path==='/api/work'){
  const actor={email:who.email,role:privileged?'owner':who.role==='employee'?'employee':'member'}
  if(actor.role==='member')return send(403)
+ if(!privileged)actor.pr=isPR(await work.findOne({kind:'Employees',email:who.email,status:'Active',archived:false}))
  if(method==='GET'){
- const rows=await work.find(privileged?{}:{$or:[{email:who.email},{kind:{$in:['Announcements','Departments','Meetings','Discussions']}}]},{projection:{_id:0}}).toArray()
+ if(privileged||actor.pr)await work.updateOne({id:'omnix-2027'},{$setOnInsert:initialEvent()},{upsert:true})
+ const rows=await work.find(privileged?{}:{$or:[{email:who.email},{kind:{$in:['Announcements','Departments','Meetings','Discussions',...(actor.pr?channels:[])]}}]},{projection:{_id:0}}).toArray()
  return send(200,rows.filter(x=>visible(x,actor)).map(x=>privileged?x:{...x,history:[]}))
  }
  if(method==='POST'){

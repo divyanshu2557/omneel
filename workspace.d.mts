@@ -9,3 +9,8 @@ export const modules:Record<string,{
 }>
 export function visible(x:Item,user:Actor):boolean
 export function change(input:Partial<Item>,old:Item|null|undefined,user:Actor,now?:string):Item
+export const channels:string[]
+export function isPR(profile:Item):boolean
+export function initialEvent():Item
+export type Listing=Pick<Item,'kind'|'id'|'title'|'notes'|'day'|'fields'>
+export function publicListings(rows:Item[]):Listing[]

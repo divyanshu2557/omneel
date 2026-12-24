@@ -42,3 +42,18 @@ import {onboarding} from './hire.mjs'
  for(const [k,v] of Object.entries({...fields,Poster:'Published'}))if(saved.fields[k]!==v)throw Error('Lost sponsor field '+k)
  console.log('Sponsor field updates and retention passed')
 }
+
+import {publicListings,initialEvent} from './workspace.mjs'
+const pr={...e,pr:true}
+const starter=initialEvent()
+assert(visible(starter,pr)&&!visible(starter,e))
+const closed=change({...starter,status:'Closed'},starter,pr)
+assert.deepEqual(publicListings([closed]),[])
+const post=change({kind:'Community updates',status:'Review',title:'News',notes:'Hello'},null,pr)
+assert.deepEqual(publicListings([closed,post]),[])
+const published=change({...post,status:'Published'},post,admin)
+assert.deepEqual(Object.keys(publicListings([closed,published])[0]).sort(),['day','fields','id','kind','notes','title'])
+assert.throws(()=>change({...post,fields:{'Read more URL':'javascript:alert(1)'}},post,pr))
+assert.throws(()=>change({...post,kind:'Payroll'},post,pr))
+assert.throws(()=>change({...starter,status:'Published'},starter,e))
+console.log('Community moderation and public projection passed')
