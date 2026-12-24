@@ -1,3 +1,4 @@
+import About from './Home'
 import {config} from "./Controls"
 import { Ambient } from "./components/Ambient";
 import Nav from "./components/Nav";
@@ -28,6 +29,7 @@ export default function Tour() {
         {!config.hidden.includes("scenarios")&&<Scenarios />}
         {!config.hidden.includes("vision")&&<Vision />}
         {!config.hidden.includes("roadmap")&&<Roadmap />}
+        <About/>
         {config.paused?<section className="p-12 text-center text-xl" id="access">Early access requests are currently paused.</section>:<Access />}
       </main>
       <Footer />

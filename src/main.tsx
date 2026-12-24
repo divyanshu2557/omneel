@@ -9,10 +9,15 @@ import "./index.css";
 if(location.pathname==='/index.html')history.replaceState(history.state,'','/'+location.search+location.hash)
 const page=resolvePage(location.pathname,location.hash)
 const routes={
- home:{title:'OMNEEL TECH PRIVATE LIMITED | OMNIX',load:()=>import('./Home')},
+ home:{title:'OMNEEL TECH PRIVATE LIMITED | OMNIX',load:()=>import('./App')},
  tour:{title:'Explore OMNIX | OMNEEL TECH',load:()=>import('./App')},
  community:{title:'Community | OMNEEL TECH',load:()=>import('./Community')},
  account:{title:'Account | OMNEEL TECH',load:()=>import('./Account')}
+}
+const legacy:Record<string,string>={'#product':'#architecture','#workflow':'#scenarios','#event':'/community#events'}
+if(page==='home'&&legacy[location.hash]){
+ if(location.hash==='#event')location.replace('/community'+location.search+'#events')
+ else history.replaceState(history.state,'',location.pathname+location.search+legacy[location.hash])
 }
 document.title=routes[page].title
 if(page==='account'){

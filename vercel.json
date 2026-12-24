@@ -3,6 +3,9 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {"source": "/:path*", "has": [{"type": "host", "value": "omneeltech.world"}], "destination": "https://www.omneeltech.world/:path*", "permanent": true}
+  ],
   "rewrites": [
     {"source": "/explore/index.html", "destination": "/index.html"},
     {"source": "/community", "destination": "/index.html"},

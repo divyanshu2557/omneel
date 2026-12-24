@@ -11,6 +11,9 @@ const LINKS = [
   { href: "#agents", label: "Agent Mesh" },
   { href: "#roadmap", label: "Roadmap" },
   { href: "/community", label: "Community" },
+  { href: "/community#events", label: "Events" },
+  { href: "/community#opportunities", label: "Opportunities" },
+  { href: "#company", label: "About us" },
 ];
 
 export default function Nav() {
@@ -26,7 +29,7 @@ export default function Nav() {
         toggleRef.current?.focus();
       }
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
     window.addEventListener("keydown", onKeyDown);
     desktop.addEventListener("change", closeOnDesktop);
@@ -68,13 +71,13 @@ export default function Nav() {
           <a href="/" aria-label="OMNEEL TECH home" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
             <Brand/></a>
 
-          <div className="ml-auto hidden items-center gap-1 lg:flex">
+          <div className="ml-auto hidden items-center gap-1 min-[1280px]:flex">
             {LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 aria-current={active === l.href.slice(1) ? "location" : undefined}
-                className={`relative whitespace-nowrap px-2 xl:px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
+                className={`relative whitespace-nowrap px-2 xl:px-2 py-2 text-[13.5px] transition-colors duration-300 ${
                   active === l.href.slice(1) ? "text-soot-950" : "text-soot-500 hover:text-soot-900"
                 }`}
               >
@@ -92,7 +95,7 @@ export default function Nav() {
             <a href="/login/" className="whitespace-nowrap rounded-md border border-cobalt-500 px-3 py-2 text-sm font-semibold text-cobalt-500 hover:bg-white">Log in</a>
             <a
               href="#access"
-              className="btn-primary group hidden items-center gap-2 px-3.5 py-2 text-[12.5px] font-medium sm:inline-flex lg:hidden xl:inline-flex sm:px-4 sm:py-2.5 sm:text-[13px]"
+              className="btn-primary group hidden items-center gap-2 px-3.5 py-2 text-[12.5px] font-medium sm:inline-flex min-[1280px]:hidden min-[1480px]:inline-flex sm:px-4 sm:py-2.5 sm:text-[13px]"
             >
               Request access
               <IconArrowUpRight
@@ -106,7 +109,7 @@ export default function Nav() {
               aria-label={open ? "Close navigation" : "Open navigation"}
               aria-controls="mobile-navigation"
               aria-expanded={open}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-soot-950/20 text-soot-700 transition-colors hover:border-cobalt-500 hover:text-cobalt-500 lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-soot-950/20 text-soot-700 transition-colors hover:border-cobalt-500 hover:text-cobalt-500 min-[1280px]:hidden"
             >
               {open ? <IconClose size={18} /> : <IconMenu size={18} />}
             </button>
@@ -126,7 +129,7 @@ export default function Nav() {
         id="mobile-navigation"
         inert={!open}
         aria-hidden={!open}
-        className={`overflow-hidden border-b border-soot-950/12 bg-ivory-50/98 shadow-xl backdrop-blur-xl transition-all duration-400 lg:hidden ${
+        className={`overflow-hidden border-b border-soot-950/12 bg-ivory-50/98 shadow-xl backdrop-blur-xl transition-all duration-400 min-[1280px]:hidden ${
           open ? "max-h-[calc(100dvh-68px)] opacity-100" : "max-h-0 opacity-0"
         }`}
       >

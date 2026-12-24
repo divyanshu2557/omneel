@@ -28,6 +28,7 @@ const COLS: { title: string; links: { l: string; h: string }[] }[] = [
       { l: "Architecture", h: "#architecture" },
       { l: "Roadmap", h: "#roadmap" },
       { l: "Access request", h: "#access" },
+      { l: "About us", h: "#company" },
       { l: "Community", h: "/community" },
       { l: "Log in", h: "/login" },
     ],

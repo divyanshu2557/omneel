@@ -116,7 +116,7 @@ export default function Hero() {
       {config.notice && <p className="bg-soot-950 px-4 pt-3 text-center text-sm text-mist-100">{config.notice}</p>}
       <div className="relative bg-soot-950">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-4 py-2 sm:px-8 sm:py-2.5">
-          <a className="label-sm whitespace-nowrap text-mist-100 hover:underline" href="/">← Company home</a>
+          <a className="label-sm whitespace-nowrap text-mist-100 hover:underline" href="#company">OMNEEL TECH</a>
           <span className="hidden h-3 w-px bg-white/20 sm:block" />
           <span className="label-sm hidden text-mist-500 sm:block">language · workspace · agents</span>
           <span className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export default function Hero() {
               <span className="anim-ring absolute inline-flex h-full w-full rounded-full bg-pine-300" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pine-300" />
             </span>
-            <span className="label-sm text-mist-300">OMNIX tour</span>
+            <span className="label-sm text-mist-300">Interactive preview</span>
           </span>
           <span className="hidden h-3 w-px bg-white/20 md:block" />
           <span className="label-sm hidden text-mist-500 md:block">built around human intent</span>
