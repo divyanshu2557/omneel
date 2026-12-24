@@ -1,3 +1,4 @@
+import Community from "./Community"
 import {useEffect} from 'react'
 import Home from "./Home"
 import {Brand} from "./components/Brand"
@@ -17,12 +18,13 @@ import Access from "./components/Access";
 import Footer from "./components/Footer";
 import { useRevealObserver } from "./lib/hooks";
 
-export default function App({tour}: {tour: boolean}) {
+export default function App({page}: {page: "home" | "tour" | "community"}) {
   useRevealObserver();
   useEffect(()=>{if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()},[])
 
   if(config.maintenance)return <main className="min-h-screen bg-soot-950 p-12 text-white"><Brand light/><h1 className="my-10 text-4xl">We’re updating our website.</h1><p>Please check back soon.</p><a href="/login/" className="mt-10 inline-block underline">Log in</a></main>
-  if(!tour)return <Home/>
+  if(page==="community")return <Community/>
+  if(page==="home")return <Home/>
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-ivory-100">
       <a href="#main-content" className="skip-link">Skip to content</a>

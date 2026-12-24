@@ -13,13 +13,14 @@ if (location.pathname === "/index.html") {
 const page = resolvePage(location.pathname, location.hash);
 const accountPage = page === "account";
 document.title = accountPage ? "Log in | OMNEEL TECH" :
+  page === "community" ? "Community | OMNEEL TECH" :
   page === "tour" ? "Explore OMNIX | OMNEEL TECH" : "OMNEEL TECH PRIVATE LIMITED | OMNIX";
 
 async function start() {
   if (!accountPage || review) await setup();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      {accountPage ? <Admin /> : <App tour={page === "tour"} />}
+      {accountPage ? <Admin /> : <App page={page} />}
     </StrictMode>
   );
 }

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "#os", label: "Omneel OS" },
   { href: "#agents", label: "Agent Mesh" },
   { href: "#roadmap", label: "Roadmap" },
+  { href: "/community", label: "Community" },
 ];
 
 export default function Nav() {
@@ -36,7 +37,7 @@ export default function Nav() {
   }, [open]);
 
   useEffect(() => {
-    const ids = LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l) => l.href.slice(1));
+    const ids = LINKS.filter(l=>l.href.startsWith("#")&&!config.hidden.includes(l.href.slice(1))).map((l) => l.href.slice(1));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -73,7 +74,7 @@ export default function Nav() {
                 key={l.href}
                 href={l.href}
                 aria-current={active === l.href.slice(1) ? "location" : undefined}
-                className={`relative px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
+                className={`relative whitespace-nowrap px-2 xl:px-3.5 py-2 text-[13.5px] transition-colors duration-300 ${
                   active === l.href.slice(1) ? "text-soot-950" : "text-soot-500 hover:text-soot-900"
                 }`}
               >
@@ -91,7 +92,7 @@ export default function Nav() {
             <a href="/login/" className="whitespace-nowrap rounded-md border border-cobalt-500 px-3 py-2 text-sm font-semibold text-cobalt-500 hover:bg-white">Log in</a>
             <a
               href="#access"
-              className="btn-primary group hidden items-center gap-2 px-3.5 py-2 text-[12.5px] font-medium sm:inline-flex sm:px-4 sm:py-2.5 sm:text-[13px]"
+              className="btn-primary group hidden items-center gap-2 px-3.5 py-2 text-[12.5px] font-medium sm:inline-flex lg:hidden xl:inline-flex sm:px-4 sm:py-2.5 sm:text-[13px]"
             >
               Request access
               <IconArrowUpRight
@@ -126,10 +127,10 @@ export default function Nav() {
         inert={!open}
         aria-hidden={!open}
         className={`overflow-hidden border-b border-soot-950/12 bg-ivory-50/98 shadow-xl backdrop-blur-xl transition-all duration-400 lg:hidden ${
-          open ? "max-h-[calc(100vh-68px)] opacity-100" : "max-h-0 opacity-0"
+          open ? "max-h-[calc(100dvh-68px)] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <div className="scroll-touch flex max-h-[calc(100vh-80px)] flex-col overflow-y-auto px-5 py-4 sm:px-8">
+        <div className="scroll-touch flex max-h-[calc(100dvh-80px)] flex-col overflow-y-auto px-5 py-4 sm:px-8">
           {LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l, i) => {
             const isActive = active === l.href.slice(1);
             return (
