@@ -32,7 +32,7 @@ export function seed(){
  add('Research','Agent routing evaluation','In progress',10,['Router','Latency'])
  add('OMNIX Language','Compiler test suite','In progress',11,['Compiler'])
  add('Hackathons','OMNIX Hackathon 2027','Planning',47)
- add('Sponsors','Example Studio','Interested',3,['Taylor','Design credits'])
+ add('Sponsors','Example Studio','Interested',3,['Taylor','Design credits','Logo placement','','Requested the event brief',day(0),'Draft','Not started','OMNIX Hackathon'])
  add('Strategy','Launch developer preview','In progress',22)
  add('Leads','Pilot programme','Qualified',7,[],45000)
  add('Compliance','Review filing calendar','Planned',20)

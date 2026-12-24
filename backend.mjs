@@ -7,11 +7,18 @@ if(!MONGODB_URI||MONGODB_URI.includes('<db_password>'))throw Error('Set MONGODB_
 const client=new MongoClient(MONGODB_URI,{maxPoolSize:5,minPoolSize:0,maxIdleTimeMS:30000,serverSelectionTimeoutMS:7000})
 try{
 await client.connect()
-const auth=await accounts(client.db("omneel"),await createVerifier(client.db("omneel"),smtp()))
+let pendingAuth
+async function auth(...args){
+ pendingAuth??=(async()=>{
+  const db=client.db('omneel')
+  return accounts(db,await createVerifier(db,smtp()))
+ })().catch(error=>{pendingAuth=undefined;console.error('OMNEEL account setup failed. Check SMTP, owner setup, database permissions and email code secret.');throw error})
+ return (await pendingAuth)(...args)
+}
 const db=client.db('omneel').collection('access_requests')
 const settings=client.db('omneel').collection('website')
 const getSite=async()=>await settings.findOne({_id:'home'},{projection:{_id:0,versions:0}})||{}
-await db.createIndex({created:-1})
+let requestsIndex
 const limits=new Map()
 setInterval(()=>limits.clear(),60000).unref()
 return async(req,res)=>{
@@ -22,6 +29,10 @@ return async(req,res)=>{
  try{
  const path=req.url.split('?')[0],method=req.method
  if(path==='/api/site'&&method==='GET')return send(200,await getSite())
+ if(path==='/api/requests'||path==='/api/admin'){
+ requestsIndex??=db.createIndex({created:-1}).catch(e=>{requestsIndex=undefined;throw e})
+ await requestsIndex
+ }
  if(path==='/api/requests'&&method==='POST'){
  const ip=req.socket.remoteAddress
  if((limits.get(ip)||0)>=20)return send(429)
@@ -81,7 +92,7 @@ return async(req,res)=>{
 let connection
 export async function handle(req,res){
  try{
- connection??=connectApi().catch(error=>{connection=undefined;throw error})
+ connection??=connectApi().catch(error=>{connection=undefined;console.error(process.env.MONGODB_URI?'OMNEEL database connection failed. Check URI, Atlas access and network.':'OMNEEL requires MONGODB_URI');throw error})
  const handler=await connection
  await handler(req,res)
  }catch{

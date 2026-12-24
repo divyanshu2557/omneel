@@ -22,3 +22,23 @@ const absent=await api.fetch(new Request('https://example.com/api/site'))
 assert.equal(absent.status,503)
 assert.deepEqual(await absent.json(),{error:'Service unavailable'})
 console.log('Function bridge, cookie, routing and missing configuration tests passed')
+
+// Public settings must be readable before mail or owner credentials exist.
+import {MongoClient} from 'mongodb'
+import {connectApi} from './backend.mjs'
+const connect=MongoClient.prototype.connect,db=MongoClient.prototype.db
+try{
+ process.env.MONGODB_URI='mongodb://localhost:27017'
+ delete process.env.SMTP_HOST
+ MongoClient.prototype.connect=async function(){return this}
+ MongoClient.prototype.db=()=>({collection:name=>({findOne:async()=>{assert.equal(name,'website');return {line1:'Test'}}})})
+ const app=webHandler(await connectApi())
+ const read=async path=>app(new Request('https://example.com/api/'+path))
+ assert.deepEqual(await (await read('site')).json(),{line1:'Test'})
+ assert.equal((await read('me')).status,503)
+ assert.equal((await read('site')).status,200)
+ console.log('Public settings remain available when account setup fails')
+}finally{
+ MongoClient.prototype.connect=connect
+ MongoClient.prototype.db=db
+}
