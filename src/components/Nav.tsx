@@ -64,7 +64,7 @@ export default function Nav() {
         }`}
       >
         <nav aria-label="Main navigation" className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:gap-6 sm:px-8">
-          <a href="/" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
+          <a href="/" aria-label="OMNEEL TECH home" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
             <Brand/></a>
 
           <div className="ml-auto hidden items-center gap-1 lg:flex">

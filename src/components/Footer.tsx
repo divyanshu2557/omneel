@@ -46,7 +46,7 @@ export default function Footer() {
       <div className="relative mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
-            <a href="#top" className="group inline-flex items-center gap-3 text-mist-50">
+            <a href="/" aria-label="OMNEEL TECH home" className="group inline-flex items-center gap-3 text-mist-50">
               <Brand light full/></a>
             <p className="mt-5 sm:mt-6 max-w-xs text-[13.5px] sm:text-[14px] leading-[1.75] text-mist-500">
               An AI-native computing ecosystem where programming languages, operating systems,
