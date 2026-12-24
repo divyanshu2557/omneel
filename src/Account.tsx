@@ -1,7 +1,9 @@
+import Member from './Saved'
 import {useState,useEffect} from 'react'
 import {review} from './Controls'
 import {Brand} from './components/Brand'
-import Desk from './Desk'
+import {lazy} from 'react'
+const Desk=lazy(()=>import('./Desk'))
 type Person={email:string,role:string,disabled?:boolean,created?:string}
 const owner='owner@example.com',samplePassword='OMNIX-preview'
 export const local=()=>JSON.parse(sessionStorage.getItem('members')||'[{"email":"employee@example.com","role":"employee"}]')
@@ -46,6 +48,10 @@ export function Members(){
 export default function Account(){
  const [reset,recover]=useState(false),[challenge,check]=useState(false),[code,pin]=useState('')
  const [person,enter]=useState<Person|null>(null),[signup,mode]=useState(false),[email,address]=useState(''),[password,pass]=useState(''),[show,reveal]=useState(false),[busy,wait]=useState(true),[error,warn]=useState('')
+ useEffect(()=>{
+  const event=new URLSearchParams(location.search).get('event')
+  if(person&&event&&/^[a-z0-9-]{1,64}$/i.test(event))location.replace('/community#'+event)
+ },[person])
  const [offline,unavailable]=useState(false)
  useEffect(()=>{
  let active=true
@@ -90,7 +96,7 @@ export default function Account(){
  try{if(review)sessionStorage.removeItem('me');else await api('logout','POST');location.replace('/login/')}catch{alert('Sign out failed. Please reconnect and try again.')}
  }
  if(person&&['owner','employee'].includes(person.role))return <Desk logout={logout} user={person}/>
- if(person)return <main className="member"><section><div className="mb-8"><Brand light full/></div><h1>Welcome to OMNIX</h1><p>{person.email}</p><p>Your account is ready. An administrator can grant employee access after onboarding.</p><a href="/">Company website</a><button onClick={logout}>Sign out</button></section></main>
+ if(person)return <Member email={person.email} logout={logout}/>
  return <main className="login">
  <aside><a href="/" className="word"><Brand light/></a>
  <svg aria-hidden="true" viewBox="-300 -300 600 600" className="orbit">{Array.from({length:88},(_,i)=><ellipse key={i} cx={75*Math.cos(i*Math.PI/44)} cy={75*Math.sin(i*Math.PI/44)} rx="187" ry="91" transform={'rotate('+i*360/88+')'} stroke="white" strokeOpacity=".57" fill="none" strokeWidth=".88"/>)}</svg><div className="mono">OMNIX &nbsp; / &nbsp; WORKSPACE</div></aside>

@@ -1,0 +1,10 @@
+.team-panel{margin:24px 0;overflow-wrap:anywhere;line-height:1.6}
+.hub .team-panel{padding:clamp(14px,3vw,30px);border:1px solid #d3dbef;background:#f5f7ff;color:#172149;border-radius:12px}
+.team-panel h3{font-weight:650;font-size:21px}
+.team-panel form{display:grid;gap:12px;margin:18px 0 6px}
+.team-panel details{border-bottom:1px solid var(--edge);padding:18px 0}
+.team-panel summary{cursor:pointer;font-size:17px;font-weight:600}
+.team-panel button{background:#2646d5;color:#fff;font-weight:600;border-radius:7px;padding:10px 16px;justify-self:start;margin:6px 8px 0 0}
+.team-panel button:disabled{opacity:.5}
+.hub .team-panel label{display:block;background:none;margin:0;padding:0;font-weight:550}
+.hub .team-panel :is(input,textarea){width:100%;display:block;background:white;border:1px solid #ced5e5;border-radius:6px;padding:10px;font-weight:400;margin-top:5px}

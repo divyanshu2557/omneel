@@ -1,5 +1,8 @@
+import {teamService} from './teams.mjs'
+import {makeLimiter} from './limits.mjs'
+import {savedListings} from './listings.mjs'
 import {onboarding} from './hire.mjs'
-import {visible,change} from "./workspace.mjs"
+import {visible,change,staffRights,outreach,channels,initialEvent} from "./workspace.mjs"
 import {scrypt,randomBytes,timingSafeEqual,createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 const derive=promisify(scrypt)
@@ -21,8 +24,19 @@ export async function accounts(database,verifyEmail){
  const salt=nonce()
  await users.insertOne({email,salt,verifier:await hash(password,salt),role:'owner',created:new Date()})
  }else if(owner.role!=='owner')throw Error('Owner address conflicts with an ordinary account')
- const tries=new Map()
- setInterval(()=>tries.clear(),60000).unref()
+ const limit=await makeLimiter(database)
+ const teams=teamService(database,work,limit)
+ async function identity(user){
+  if(user.role==='owner'&&user.email===email)return {email:user.email,role:'owner'}
+  if(user.role==='employee'){
+   const profiles=await work.find({kind:'Employees',email:user.email}).toArray()
+   // Legacy employee accounts may not have an HR profile yet.
+   if(!profiles.length||profiles.some(x=>!x.archived&&x.status!=='Offboarded')){
+    return {email:user.email,role:'employee',...staffRights(profiles,user.email)}
+   }
+  }
+  return {email:user.email,role:'member'}
+ }
  return async function auth(req,res,send,path){
  const method=req.method
  const sid=digest(req.headers.cookie?.match(/(?:^|; *)__Host-omneel=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
@@ -33,8 +47,7 @@ export async function accounts(database,verifyEmail){
  }
  if(['/api/login','/api/register','/api/reset'].includes(path)&&method==='POST'){
  const ip=req.socket.remoteAddress
- tries.set(ip,(tries.get(ip)||0)+1)
- if(tries.get(ip)>20)return send(429)
+ if(!await limit('auth',ip,20))return send(429)
  let data=Buffer.alloc(0)
  for await(const chunk of req){if(data.length+chunk.length>4096)return send(413);data=Buffer.concat([data,chunk])}
  let v
@@ -66,18 +79,21 @@ export async function accounts(database,verifyEmail){
  const value=nonce()
  await sessions.insertOne({_id:digest(value),email:address,expires:new Date(Date.now()+28800000)})
  cookie(value,28800)
- return send(200,{email:address,role:address===email&&user.role==='owner'?'owner':user.role==='employee'?'employee':'member'})
+ return send(200,await identity(user))
  }
  const session=await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
  const who=session&&await users.findOne({email:session.email,disabled:{$ne:true}})
  if(!who)return send(401)
  const privileged=who.role==='owner'&&who.email===email
- if(path==='/api/me')return send(200,{email:who.email,role:privileged?'owner':who.role==='employee'?'employee':'member'})
+ if(path==='/api/teams')return teams(req,send,await identity(who))
+ if(path==='/api/saved')return savedListings({users,work},who,req,send)
+ if(path==='/api/me')return send(200,await identity(who))
  if(path==='/api/work'){
- const actor={email:who.email,role:privileged?'owner':who.role==='employee'?'employee':'member'}
+ const actor=await identity(who)
  if(actor.role==='member')return send(403)
  if(method==='GET'){
- const rows=await work.find(privileged?{}:{$or:[{email:who.email},{kind:{$in:['Announcements','Departments','Meetings','Discussions']}}]},{projection:{_id:0}}).toArray()
+ if(privileged||actor.pr)await work.updateOne({id:'omnix-2027'},{$setOnInsert:initialEvent()},{upsert:true})
+ const rows=await work.find(privileged?{}:{$or:[{email:who.email},{kind:{$in:['Announcements','Departments','Meetings','Discussions',...(actor.pr?channels:[]),...(actor.outreach?outreach:[])]}}]},{projection:{_id:0}}).toArray()
  return send(200,rows.filter(x=>visible(x,actor)).map(x=>privileged?x:{...x,history:[]}))
  }
  if(method==='POST'){
