@@ -7,6 +7,7 @@
     {"source": "/:path*", "has": [{"type": "host", "value": "omneeltech.world"}], "destination": "https://www.omneeltech.world/:path*", "permanent": true}
   ],
   "rewrites": [
+    {"source": "/verify", "destination": "/index.html"},
     {"source": "/explore/index.html", "destination": "/index.html"},
     {"source": "/community", "destination": "/index.html"},
     {"source": "/login", "destination": "/index.html"},

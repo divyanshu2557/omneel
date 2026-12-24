@@ -9,6 +9,7 @@ import "./index.css";
 if(location.pathname==='/index.html')history.replaceState(history.state,'','/'+location.search+location.hash)
 const page=resolvePage(location.pathname,location.hash)
 const routes={
+ verify:{title:'Verify employee | OMNEEL TECH',load:()=>import('./Badge')},
  home:{title:'OMNEEL TECH PRIVATE LIMITED | OMNIX',load:()=>import('./App')},
  tour:{title:'Explore OMNIX | OMNEEL TECH',load:()=>import('./App')},
  community:{title:'Community | OMNEEL TECH',load:()=>import('./Community')},
@@ -20,12 +21,12 @@ if(page==='home'&&legacy[location.hash]){
  else history.replaceState(history.state,'',location.pathname+location.search+legacy[location.hash])
 }
 document.title=routes[page].title
-if(page==='account'){
+if(page==='account'||page==='verify'){
  const robots=document.createElement('meta')
  robots.name='robots';robots.content='noindex, nofollow';document.head.append(robots)
 }
 const Page=lazy(async()=>{
- const [module]=await Promise.all([routes[page].load(),page!=='account'||review?setup():null])
+ const [module]=await Promise.all([routes[page].load(),page!=='account'&&page!=='verify'||review?setup():null])
  return {default:()=> <Screen Route={module.default}/>}
 })
 class Recovery extends Component<{children:ReactNode}>{
