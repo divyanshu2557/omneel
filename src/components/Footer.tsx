@@ -1,10 +1,12 @@
-import { Mark, IconArrow } from "./Icons";
+import {Brand} from "./Brand"
+import {config} from "../Controls"
+import { IconArrow } from "./Icons";
 
 const COLS: { title: string; links: { l: string; h: string }[] }[] = [
   {
     title: "Platform",
     links: [
-      { l: "Omneel Language", h: "#language" },
+      { l: "OMNIX Language", h: "#language" },
       { l: "Omneel OS", h: "#os" },
       { l: "Agent Mesh", h: "#agents" },
       { l: "Intent & Knowledge", h: "#intent" },
@@ -26,6 +28,7 @@ const COLS: { title: string; links: { l: string; h: string }[] }[] = [
       { l: "Architecture", h: "#architecture" },
       { l: "Roadmap", h: "#roadmap" },
       { l: "Access request", h: "#access" },
+      { l: "Log in", h: "/login/" },
     ],
   },
 ];
@@ -44,16 +47,7 @@ export default function Footer() {
         <div className="grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <a href="#top" className="group inline-flex items-center gap-3 text-mist-50">
-              <span className="transition-transform duration-700 group-hover:rotate-[135deg]">
-                <Mark size={32} />
-              </span>
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-[20px] text-mist-50">OMNEEL</span>
-                <span className="label-sm mt-[3px] text-mist-500 transition-colors group-hover:text-brass-400">
-                  TECH
-                </span>
-              </span>
-            </a>
+              <Brand light full/></a>
             <p className="mt-5 sm:mt-6 max-w-xs text-[13.5px] sm:text-[14px] leading-[1.75] text-mist-500">
               An AI-native computing ecosystem where programming languages, operating systems,
               autonomous agents and applications converge around human intent.
@@ -72,7 +66,7 @@ export default function Footer() {
               <nav key={c.title} aria-label={c.title}>
                 <p className="label-sm text-mist-700">{c.title}</p>
                 <ul className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
-                  {c.links.map((x) => (
+                  {c.links.filter(x=>!config.hidden.includes(x.h.slice(1))).map((x) => (
                     <li key={x.l}>
                       <a
                         href={x.h}
@@ -106,23 +100,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* giant wordmark */}
-        <div className="group relative select-none overflow-hidden py-1 sm:py-2">
-          <span className="text-stroke-ink block font-display text-[clamp(2.8rem,17vw,15rem)] leading-[0.82] tracking-tight">
-            OMNEEL
-          </span>
-          <span
-            aria-hidden
-            className="absolute left-0 top-1 sm:top-2 block font-display text-[clamp(2.8rem,17vw,15rem)] leading-[0.82] tracking-tight text-ivory-50 [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:[clip-path:inset(0_0_0_0)]"
-          >
-            OMNEEL
-          </span>
-        </div>
-
         <div className="flex flex-col gap-4 border-t border-white/[0.1] py-6 sm:py-7 sm:flex-row sm:items-center">
-          <span className="label-sm text-mist-700">© 2026 omneel tech · state the intent</span>
+          <span className="label-sm text-mist-700">© 2026 OMNEEL TECH PRIVATE LIMITED</span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-6 sm:ml-auto">
-            {[{ label: "architecture", href: "#architecture" }, { label: "roadmap", href: "#roadmap" }].map((x) => (
+            {[{ label: "architecture", href: "#architecture" }, { label: "roadmap", href: "#roadmap" }].filter(x=>!config.hidden.includes(x.href.slice(1))).map((x) => (
               <a
                 key={x.label}
                 href={x.href}

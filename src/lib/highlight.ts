@@ -1,4 +1,4 @@
-/** Tiny single-pass tokeniser for the Omneel Language (`.onl`) samples. */
+/** Tiny single-pass tokeniser for the OMNIX Language (`.onl`) samples. */
 
 const KEYWORDS = new Set([
   "intent",

@@ -1,0 +1,21 @@
+.oh{background:#06080e;color:#f2f5ff;padding:0 6%;font-family:Geist,Arial,sans-serif;font-size:15px;overflow-wrap:anywhere}
+.oh header,.oh footer,.oh nav,.oh .lead,.oh .switch,.oh section{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.oh header,.oh footer{padding:24px 0;border-bottom:1px solid #ffffff25}
+.oh nav,.oh footer{font-size:14px;color:#bfc6d6}
+.oh .loginlink,.oh .ice{display:inline-block;border:1px solid #ffffff54;border-radius:40px;padding:12px 22px}
+.oh .ice{color:#050811;background:#edf3ff;padding:16px 24px}
+.oh a:hover,.oh button:hover{color:#719aff}
+.oh .lead{min-height:70vh;gap:0;padding:3vw 0}
+.oh .lead>div{width:54%;position:relative;z-index:1}
+.oh .weave{width:49%;margin-right:-3%;background:radial-gradient(ellipse,#132c82aa,transparent 68%);filter:drop-shadow(0 0 8px #365cff88)}
+.oh h1,.oh h2{font:500 clamp(48px,6.55vw,128px)/1.02 Geist,Arial,sans-serif;letter-spacing:-.075em;margin:32px 0 24px;color:inherit}
+.oh em{font-family:Georgia,serif;color:#a0baff;letter-spacing:-.065em}
+.oh p{font-size:clamp(17px,1.35vw,24px);max-width:45ch;line-height:1.58;color:#b1bacd;margin:0 0 34px}
+.oh small{font:11px monospace;letter-spacing:.12em;color:#97b4ff}
+.oh .switch{gap:0;border-top:1px solid #313541}
+.oh .switch button{flex:1;text-align:left;padding:24px 0;font-size:17px;color:#a4aabc;border-top:2px solid transparent}
+.oh .switch [aria-pressed=true]{border-color:#6c91ff;color:white}
+.oh .detail{color:#bdc9df;padding:0 0 40px}.oh .detail a{color:white}
+.oh section{padding:8vw 0;align-items:start;border-top:1px solid #313541}
+.oh section>div{width:66%}.oh h2{font-size:clamp(38px,5vw,100px);margin-top:0}
+@media(max-width:800px){.oh header,.oh footer,.oh .switch{flex-wrap:wrap;gap:16px}.oh nav{order:3;width:100%;gap:8px;font-size:12px}.oh .lead,.oh section{flex-direction:column;padding:46px 0 18px}.oh .lead>div,.oh section>div{width:100%}.oh .weave{width:92%;margin:0}.oh h1{font-size:12vw}.oh .switch button{flex:1 0 44%;font-size:14px;padding:12px 0}.oh .om-brand{width:140px}.oh .lead a{font-size:13px}.oh .ice{padding:13px}.oh section{padding-bottom:54px}}

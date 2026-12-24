@@ -1,3 +1,4 @@
+import {demo,samples} from "../Admin";
 import { useRef, useState } from "react";
 
 const ROLES = ["Engineering", "Operations", "Finance", "Product", "Founder / Exec", "Research"];
@@ -7,6 +8,18 @@ export default function Access() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState(ROLES[0]);
   const [goal, setGoal] = useState("");
+  const [sending,busy]=useState(false)
+  const [sent,done]=useState(false)
+  async function submit(){
+    busy(true)
+    try{
+      if(demo){sessionStorage.setItem("sample",JSON.stringify([{name,email,role,goal,status:"New",created:new Date().toISOString(),_id:crypto.randomUUID()},...samples()]));done(true);setStatus("Saved to the demo requests inbox.");return}
+      const r=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,role,goal})})
+      if(r.status!==201||!(await r.json()).saved)throw Error()
+      done(true);setStatus('Request received. Our team will review it.')
+    }catch{setStatus('Submission could not be confirmed. Save a copy of your draft and try again later.')}
+    finally{busy(false)}
+  }
   const [prepared, setPrepared] = useState(false);
   const [status, setStatus] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,19 +62,20 @@ export default function Access() {
                 <li className="py-5">Which tools and information does it depend on?</li>
                 <li className="py-5">What needs your review before it happens?</li>
               </ul>
-              <p className="mt-8 text-sm leading-relaxed text-mist-300">This website is a platform preview. The form prepares a request on your device; online submissions are not connected yet. Nothing is sent, and no seat is reserved.</p>
+              <p className="mt-8 text-sm leading-relaxed text-mist-300">{demo?'Use fictional details. Requests stay in this tab.':'We use submitted details to review your request and contact you about OMNIX. Please leave out confidential information.'}</p>
             </div>
             <div className="border border-white/20 bg-soot-950/70 p-5 sm:p-8">
-              <h3 ref={heading} tabIndex={-1} className="display-soft text-2xl text-mist-50">{prepared ? "Your request draft" : "Prepare an access request"}</h3>
-              {prepared ? (
+              <h3 ref={heading} tabIndex={-1} className="display-soft text-2xl text-mist-50">{sent ? "Request received" : prepared ? "Your request draft" : "Prepare an access request"}</h3>
+              {sent ? <p className="mt-5 text-white">Thank you for your interest in OMNIX.</p> : prepared ? (
                 <div className="mt-6">
                   <label htmlFor="request-draft" className="mb-2 block text-sm text-mist-300">Review and save your draft</label>
                   <textarea id="request-draft" readOnly value={draft} rows={11} className="access-input resize-y" />
                   <div className="mt-5 flex flex-wrap gap-3">
+                    {<button disabled={sending} type="button" className="btn-cobalt px-5 py-3" onClick={submit}>{sending?'Submitting…':'Submit request'}</button>}
                     <button type="button" onClick={copyDraft} className="btn-cobalt px-5 py-3">Copy draft</button>
                     <button type="button" onClick={downloadDraft} className="btn-ghost-ink px-5 py-3">Download .txt</button>
                   </div>
-                  <button type="button" className="mt-6 min-h-11 text-sm text-cobalt-300 underline underline-offset-4" onClick={() => {
+                  <button disabled={sending} type="button" className="mt-6 min-h-11 text-sm text-cobalt-300 underline underline-offset-4" onClick={() => {
                     setPrepared(false);
                     setStatus("");
                     requestAnimationFrame(() => nameInput.current?.focus());
@@ -95,8 +109,8 @@ export default function Access() {
                     <label htmlFor="goal" className="mb-2 block text-sm text-mist-100">Your first intent <span className="text-mist-300">(optional)</span></label>
                     <textarea id="goal" name="goal" rows={4} maxLength={4000} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Reconcile month-end across three ledgers and draft the variance memo for my review." className="access-input resize-y" />
                   </div>
-                  <button type="submit" className="btn-cobalt min-h-12 w-full px-5 py-3 font-medium">Prepare request draft</button>
-                  <p className="text-sm leading-relaxed text-mist-300">Your details stay in this page until you copy or download them. Reloading clears the form.</p>
+                  <button type="submit" className="btn-cobalt min-h-12 w-full px-5 py-3 font-medium">Review request</button>
+                  <p className="text-sm leading-relaxed text-mist-300">Review your details before sharing. Reloading clears the draft.</p>
                 </form>
               )}
               <p role="status" className="mt-4 text-sm leading-relaxed text-pine-300">{status}</p>

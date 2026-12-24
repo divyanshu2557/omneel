@@ -1,5 +1,7 @@
+import {Brand} from "./Brand"
+import {config} from "../Controls"
 import { useEffect, useRef, useState } from "react";
-import { Mark, IconArrowUpRight, IconMenu, IconClose } from "./Icons";
+import { IconArrowUpRight, IconMenu, IconClose } from "./Icons";
 import { useScrollProgress } from "../lib/hooks";
 
 const LINKS = [
@@ -34,7 +36,7 @@ export default function Nav() {
   }, [open]);
 
   useEffect(() => {
-    const ids = LINKS.map((l) => l.href.slice(1));
+    const ids = LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l) => l.href.slice(1));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -62,22 +64,11 @@ export default function Nav() {
         }`}
       >
         <nav aria-label="Main navigation" className="mx-auto flex h-[64px] max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:gap-6 sm:px-8">
-          <a href="#top" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
-            <span className="transition-transform duration-700 group-hover:rotate-[135deg]">
-              <Mark size={28} />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-[18px] tracking-[-0.02em] text-soot-950 sm:text-[19px]">
-                OMNEEL
-              </span>
-              <span className="label-sm mt-[2px] text-soot-400 transition-colors group-hover:text-cobalt-500">
-                TECH
-              </span>
-            </span>
-          </a>
+          <a href="/" className="group flex shrink-0 items-center gap-2.5 text-soot-900 sm:gap-3">
+            <Brand/></a>
 
           <div className="ml-auto hidden items-center gap-1 lg:flex">
-            {LINKS.map((l) => (
+            {LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l) => (
               <a
                 key={l.href}
                 href={l.href}
@@ -97,13 +88,7 @@ export default function Nav() {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <span className="hidden items-center gap-2 border border-soot-950/15 bg-ivory-50 px-3 py-1.5 xl:inline-flex">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="anim-ring absolute inline-flex h-full w-full rounded-full bg-pine-500" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-pine-500" />
-              </span>
-              <span className="label-sm text-soot-500">platform preview</span>
-            </span>
+            <a href="/login/" className="whitespace-nowrap rounded-md border border-cobalt-500 px-3 py-2 text-sm font-semibold text-cobalt-500 hover:bg-white">Log in</a>
             <a
               href="#access"
               className="btn-primary group hidden items-center gap-2 px-3.5 py-2 text-[12.5px] font-medium sm:inline-flex sm:px-4 sm:py-2.5 sm:text-[13px]"
@@ -145,7 +130,7 @@ export default function Nav() {
         }`}
       >
         <div className="scroll-touch flex max-h-[calc(100vh-80px)] flex-col overflow-y-auto px-5 py-4 sm:px-8">
-          {LINKS.map((l, i) => {
+          {LINKS.filter(l=>!config.hidden.includes(l.href.slice(1))).map((l, i) => {
             const isActive = active === l.href.slice(1);
             return (
               <a

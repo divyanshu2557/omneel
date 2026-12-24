@@ -1,3 +1,4 @@
+import {config} from "../Controls"
 import { useState } from "react";
 import { usePointer, useTypeSequence } from "../lib/hooks";
 import { IconArrow, IconArrowUpRight, IconIntent } from "./Icons";
@@ -20,9 +21,9 @@ const LINES: Row[] = [
 
 const STATS = [
   { n: "4", l: "converged layers" },
-  { n: "140+", l: "bridged applications" },
-  { n: "9ms", l: "intent → plan" },
-  { n: "0", l: "lines of glue code" },
+  { n: "6", l: "example steps" },
+  { n: "4", l: "demo agents" },
+  { n: "1", l: "shared goal" },
 ];
 
 function Console() {
@@ -44,7 +45,7 @@ function Console() {
             <i className="h-2 w-2 rounded-full bg-brass-400" />
             <i className="h-2 w-2 rounded-full bg-pine-300" />
           </span>
-          <span className="label-sm text-mist-300">omneel console</span>
+          <span className="label-sm text-mist-300">OMNIX · simulation</span>
           <button type="button" onClick={() => setReplay((value) => value + 1)} className="ml-auto min-h-9 px-2 text-sm text-cobalt-300 hover:text-mist-50">Replay demo</button>
         </div>
 
@@ -89,7 +90,7 @@ function Console() {
           <IconIntent size={16} />
         </span>
         <p className="text-[12px] leading-snug text-soot-600 sm:text-[12.5px]">
-          Illustrative workflow. This demo does not run agents or send email.
+          Product concept. Metrics, workflows and roadmap stages are illustrative. No agents run or send email.
         </p>
       </div>
     </div>
@@ -115,7 +116,7 @@ export default function Hero() {
       {/* black instrument strip */}
       <div className="relative bg-soot-950">
         <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-4 py-2 sm:px-8 sm:py-2.5">
-          <span className="label-sm text-mist-100">omneel tech</span>
+          <span className="label-sm text-mist-100">{config.notice||"omneel tech"}</span>
           <span className="hidden h-3 w-px bg-white/20 sm:block" />
           <span className="label-sm hidden text-mist-500 sm:block">language · workspace · agents</span>
           <span className="flex items-center gap-2">
@@ -137,21 +138,21 @@ export default function Hero() {
             className="mb-6 inline-flex items-center gap-2.5 border border-soot-950/15 bg-ivory-50 py-1 pl-2 pr-3.5 shadow-[0_1px_0_rgba(255,255,255,.8)_inset] sm:mb-7 sm:gap-3 sm:py-1.5 sm:pl-2 sm:pr-4"
           >
             <span className="bg-cobalt-500 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-ivory-50 sm:py-1 sm:text-[9.5px]">
-              new
+              OMNIX
             </span>
             <span className="label-sm text-soot-600">the ai-native computing ecosystem</span>
           </div>
 
-          <h1 className="font-display text-[clamp(2.1rem,6.8vw,6.4rem)] leading-[0.92] tracking-[-0.035em]">
+          <h1 className="break-words font-display text-[clamp(2.1rem,6.8vw,6.4rem)] leading-[0.92] tracking-[-0.035em]">
             <span data-reveal style={{ "--rd": "60ms" } as React.CSSProperties} className="block text-soot-950">
-              State the intent.
+              {config.line1}
             </span>
             <span
               data-reveal
               style={{ "--rd": "160ms" } as React.CSSProperties}
               className="mt-1 block text-cobalt-500"
             >
-              Ship the outcome.
+              {config.line2}
             </span>
           </h1>
 
@@ -162,7 +163,7 @@ export default function Hero() {
           >
             <span className="mt-2 h-[2px] w-8 shrink-0 bg-brass-500 sm:w-10" />
             <p className="text-[14.5px] leading-[1.7] text-soot-600 sm:text-base sm:leading-[1.75]">
-              Omneel Tech is building the platform where a programming language, an operating
+              OMNEEL TECH is building OMNIX, a platform where OMNIX Language, an operating
               system, a mesh of autonomous agents and your existing applications converge around
               one thing — <span className="font-medium text-soot-950">what you actually want done.</span>
             </p>
@@ -184,10 +185,10 @@ export default function Hero() {
               />
             </a>
             <a
-              href="#architecture"
+              href={config.hidden.includes("architecture")?"#access":"#architecture"}
               className="btn-ghost group inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-[14px] sm:px-6"
             >
-              Explore the architecture
+              {config.hidden.includes("architecture")?"Access details":"Explore the architecture"}
               <IconArrow
                 size={16}
                 className="rotate-90 transition-transform duration-300 group-hover:translate-y-1"
