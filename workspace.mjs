@@ -6,7 +6,7 @@ function add(section,kind,label,status,fields='',access='private',money=false){
 const flow='Planned|In progress|Blocked|Done'
 const approval='Pending|Approved|Declined'
 const active='Draft|Active|On hold|Closed'
-add('Organisation','Employees','Employee name','Onboarding|Active|On leave|Offboarded','Employee ID|Department|Position|Manager|Work location','assigned')
+add('Organisation','Employees','Employee name','Onboarding|Active|On leave|Offboarded','Employee ID|Department|Position|Manager|Work location|Outreach access','assigned')
 add('Organisation','Departments','Department',active,'Department lead|Mission','shared')
 add('Organisation','Recruitment','Candidate','Applied|Interview|Offer|Hired|Declined','Position|Contact|Interview notes|Portfolio URL')
 add('Organisation','Attendance','Attendance','Checked in|Checked out','Start|End','clock')
@@ -52,6 +52,7 @@ export function visible(x,user){
  if(user.role==='owner')return true
  if(user.role!=='employee'||x.archived)return false
  const a=modules[x.kind]?.access
+ if(outreach.includes(x.kind))return user.pr===true&&user.outreach===true
  if(a==='community')return user.pr===true
  return a==='shared'||a==='discussion'||(a==='published'&&x.status==='Published')||(['task','request','assigned','clock'].includes(a)&&x.email===user.email)
 }
@@ -74,6 +75,8 @@ export function change(input,old,user,now=new Date().toISOString()){
  }
  }
  if(item.status==='Published'&&(!item.notes||(item.kind===channels[1]&&!item.fields['Application URL'])||(item.kind===channels[0]&&!item.fields['Registration URL'])))bad()
+ }else if(outreach.includes(item.kind)){
+ if(!admin&&(!user.pr||!user.outreach||item.archived))bad()
  }else if(!admin){
  if(!old){
  if(!['request','clock','discussion'].includes(m.access))bad()
@@ -85,6 +88,7 @@ export function change(input,old,user,now=new Date().toISOString()){
  else bad()
  }
  if(!old&&m.access==='clock'){item.fields={Start:now,End:''};item.status='Checked in';item.day=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Asia/Kolkata'})}
+ if(item.kind==='Employees'&&(!isPR(item)||old&&old.email!==item.email))item.fields['Outreach access']=''
  const action=!old?'Created':item.archived!==old.archived?item.archived?'Archived':'Restored':item.status!==old.status?item.status:'Edited'
  return {...item,id:old?.id||crypto.randomUUID(),rev:(old?.rev||0)+1,updated:now,history:[{at:now,by:user.email,action},...(old?.history||[])].slice(0,100)}
 }
@@ -126,4 +130,15 @@ export function publicListings(rows){
  .sort((a,b)=>b.updated.localeCompare(a.updated))
  .map(({kind,id,title,notes,day,fields})=>({kind,id,title,notes,day,
  fields:Object.fromEntries(modules[kind].fields.filter(k=>fields[k]).map(k=>[k,fields[k]]))}))
+}
+
+export const outreach=['Sponsors','Outreach templates','Editorial']
+export function staffRights(profiles,email){
+ const active=profiles.filter(x=>x.email===email&&x.kind==='Employees'&&!x.archived)
+ const pr=active.length===1&&isPR(active[0])
+ return {pr,outreach:pr&&active[0].fields['Outreach access']==='Granted'}
+}
+export function needsReview(x){
+ return !x.archived&&(x.status==='Pending'||x.status==='Submitted'&&['Feedback','Ideas'].includes(x.kind)
+ ||x.status==='Review'&&['Tasks','Editorial',...channels].includes(x.kind))
 }

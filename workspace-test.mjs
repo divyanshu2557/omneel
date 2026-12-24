@@ -57,3 +57,30 @@ assert.throws(()=>change({...post,fields:{'Read more URL':'javascript:alert(1)'}
 assert.throws(()=>change({...post,kind:'Payroll'},post,pr))
 assert.throws(()=>change({...starter,status:'Published'},starter,e))
 console.log('Community moderation and public projection passed')
+import {needsReview,staffRights} from './workspace.mjs'
+assert(needsReview(post))
+assert(!needsReview(published))
+assert(!needsReview({...post,archived:true}))
+const profileRecord=change({kind:'Employees',email:e.email,status:'Active',title:'PR lead',fields:{Department:'PR','Outreach access':'Granted'}},null,admin)
+assert(staffRights([profileRecord],e.email).outreach)
+assert(!staffRights([profileRecord,profileRecord],e.email).pr)
+assert(!staffRights([change({...profileRecord,email:other.email},profileRecord,admin)],other.email).outreach)
+assert.throws(()=>change({...profileRecord,fields:{Department:'PR'}},profileRecord,e))
+import {savedListings} from './listings.mjs'
+const account={email:e.email,savedIds:[]}
+let available=[published,closed]
+const store={work:{find:()=>({toArray:()=>available})},users:{updateOne:(q,patch)=>{
+ assert.equal(q.email,e.email)
+ if(patch.$addToSet)account.savedIds.push(patch.$addToSet.savedIds)
+ if(patch.$pull)account.savedIds=account.savedIds.filter(x=>x!==patch.$pull.savedIds)
+ return {matchedCount:1}
+}}}
+const bookmark=(method,id='')=>savedListings(store,account,{method,url:'/api/saved?id='+id},(code,data)=>({code,data}))
+assert.equal((await bookmark('PUT',closed.id)).code,404)
+assert.equal((await bookmark('PUT',published.id)).code,200)
+assert.equal((await bookmark('GET')).data[0].title,published.title)
+available=[post,closed]
+assert.deepEqual((await bookmark('GET')).data,[])
+await bookmark('DELETE',published.id)
+assert.deepEqual(account.savedIds,[])
+console.log('Approval routing, employee grants and saved listing visibility passed')

@@ -1,4 +1,5 @@
-import {channels,publicListings} from './workspace.mjs'
+import {listings} from './listings.mjs'
+import {makeLimiter} from './limits.mjs'
 import {createVerifier,smtp} from './verification.mjs'
 import {accounts} from './accounts.mjs'
 import {MongoClient,ObjectId} from 'mongodb'
@@ -20,8 +21,7 @@ const db=client.db('omneel').collection('access_requests')
 const settings=client.db('omneel').collection('website')
 const getSite=async()=>await settings.findOne({_id:'home'},{projection:{_id:0,versions:0}})||{}
 let requestsIndex
-const limits=new Map()
-setInterval(()=>limits.clear(),60000).unref()
+let requestsLimiter
 return async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -30,8 +30,7 @@ return async(req,res)=>{
  try{
  const path=req.url.split('?')[0],method=req.method
  if(path==='/api/community'&&method==='GET'){
- const rows=await client.db('omneel').collection('workspace').find({kind:{$in:channels},$or:[{status:'Published',archived:false},{id:'omnix-2027'}]},{projection:{_id:0,history:0,email:0}}).toArray()
- return send(200,publicListings(rows))
+ return send(200,await listings(client.db('omneel').collection('workspace')))
  }
  if(path==='/api/site'&&method==='GET')return send(200,await getSite())
  if(path==='/api/requests'||path==='/api/admin'){
@@ -40,8 +39,8 @@ return async(req,res)=>{
  }
  if(path==='/api/requests'&&method==='POST'){
  const ip=req.socket.remoteAddress
- if((limits.get(ip)||0)>=20)return send(429)
- limits.set(ip,(limits.get(ip)||0)+1)
+ requestsLimiter??=makeLimiter(client.db('omneel')).catch(e=>{requestsLimiter=undefined;throw e})
+ if(!await (await requestsLimiter)('access',ip,20))return send(429)
  if(!req.headers['content-type']?.startsWith('application/json'))return send(415)
  let chunks=[],n=0
  for await(const b of req){if((n+=b.length)>20000)return send(413);chunks.push(b)}
@@ -57,6 +56,7 @@ return async(req,res)=>{
  await db.insertOne({...row,created:new Date(),status:'New'})
  return send(201,{saved:true})
  }
+ if(path==='/api/saved'&&!req.headers.cookie?.includes('__Host-omneel='))return send(401)
  if(path.startsWith('/api/')&&(await auth(req,res,send,path))!==true){if(!res.writableEnded)send(404);return}
  if(path==='/api/admin'){
  const params=new URL(req.url,'http://localhost').searchParams

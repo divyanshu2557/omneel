@@ -1,3 +1,4 @@
+import {SaveButton,useSaved} from './Saved'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,ArrowDownRight,CalendarDays,BriefcaseBusiness,Megaphone,Search,Plus,Share2,Users,Code2,Lightbulb,Orbit} from 'lucide-react'
 import {Brand} from './components/Brand'
@@ -11,7 +12,7 @@ const sections=[
  {label:'Updates',id:'updates',icon:Megaphone,day:'Posted',cta:'Read more',empty:'No announcements yet.'}
 ]
 const date=(s:string)=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
-function ListingCard({item,section:s}:{item:Listing,section:typeof sections[number]}){
+function ListingCard({item,section:s,saved}:{saved:ReturnType<typeof useSaved>,item:Listing,section:typeof sections[number]}){
  const [copied,set]=useState('')
  const url=Object.entries(item.fields).find(([key])=>key.endsWith('URL'))?.[1]
  const fields=Object.entries(item.fields).filter(([key])=>!key.endsWith('URL')&&key!=='Category')
@@ -24,12 +25,14 @@ function ListingCard({item,section:s}:{item:Listing,section:typeof sections[numb
   <div className="hub-story"><p>{item.notes}</p>
    {!!fields.length&&<dl>{fields.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
    <div className="hub-actions">{url&&<a href={url} target="_blank" rel="noopener noreferrer">{s.cta}<ArrowUpRight size={17}/></a>}
-   <button onClick={share}><Share2 size={16}/>{copied==='Link copied'?copied:'Copy link'}</button></div>
+   <button onClick={share}><Share2 size={16}/>{copied==='Link copied'?copied:'Copy link'}</button><SaveButton item={item} saved={saved}/></div>
+   {saved.message&&<p role="alert">{saved.message}</p>}
    {copied.startsWith('http')&&<input aria-label="Share link" readOnly value={copied} onFocus={e=>e.target.select()}/>}
   </div>
  </details>
 }
 export default function Community(){
+ const saved=useSaved()
  const [items,fill]=useState<Listing[]|null>(null),[failed,fail]=useState(false),[q,search]=useState(''),[attempt,retry]=useState(0)
  useEffect(()=>{
   let current=true
@@ -54,7 +57,7 @@ export default function Community(){
   return()=>window.removeEventListener('hashchange',focusListing)
  },[items])
  return <div className="hub">
- <header><div className="hub-wrap"><a href="/" aria-label="Company home"><Brand/></a><a href="/login">Log in <ArrowUpRight size={15}/></a></div></header>
+ <header><div className="hub-wrap"><a href="/" aria-label="Company home"><Brand/></a><a href="/login">{saved.state==='ready'?'Dashboard':'Log in'} <ArrowUpRight size={15}/></a></div></header>
  <main>
  <div className="hub-hero"><div className="hub-wrap">
  <div><small>OMNEEL TECH　 /　 COMMUNITY</small><h1>Build <em>together.</em></h1>
@@ -69,7 +72,7 @@ export default function Community(){
  const all=items.filter(x=>x.kind===channels[i])
  const matches=all.filter(x=>[x.title,x.notes,...Object.values(x.fields)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  return <section key={s.id} id={s.id}><h2><s.icon/>{s.label}</h2>
- <div>{matches.length?matches.map(item=><ListingCard key={item.id} item={item} section={s}/>):<div className="hub-empty">{all.length?'No matches in '+s.label.toLowerCase()+'.':s.empty}</div>}</div></section>
+ <div>{matches.length?matches.map(item=><ListingCard key={item.id} item={item} section={s} saved={saved}/>):<div className="hub-empty">{all.length?'No matches in '+s.label.toLowerCase()+'.':s.empty}</div>}</div></section>
  })}
  </div></main>
  <footer className="hub-wrap"><a href="/">← Company home</a><a href="/explore">Explore OMNIX ↗</a></footer></div>
