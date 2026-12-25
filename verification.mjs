@@ -1,6 +1,15 @@
 import {randomInt,createHmac} from 'node:crypto'
 import nodemailer from 'nodemailer'
 export function smtp(){
+ const {OMNEEL_MAIL_RELAY_URL,OMNEEL_MAIL_RELAY_SECRET}=process.env
+ if(OMNEEL_MAIL_RELAY_URL){
+  const url=new URL(OMNEEL_MAIL_RELAY_URL)
+  if(url.protocol!=='https:'||!['omneel.vercel.app','www.omneeltech.world'].includes(url.hostname)||url.port||url.username||url.password||url.pathname!=='/api/mail-relay'||url.search||url.hash||!OMNEEL_MAIL_RELAY_SECRET||OMNEEL_MAIL_RELAY_SECRET.length<32)throw Error('Configure mail relay')
+  return async(address,purpose,code)=>{
+   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Omneel-Mail-Key':OMNEEL_MAIL_RELAY_SECRET},body:JSON.stringify({address,purpose,code}),redirect:'error',signal:AbortSignal.timeout(20000)})
+   if(!res.ok)throw Error('Mail unavailable')
+  }
+ }
  const {SMTP_HOST,SMTP_USER,SMTP_PASSWORD,MAIL_FROM}=process.env
  if(!SMTP_HOST||!SMTP_USER||!SMTP_PASSWORD||!MAIL_FROM)throw Error('Configure SMTP mail delivery')
  const mail=nodemailer.createTransport({host:SMTP_HOST,port:465,secure:true,auth:{user:SMTP_USER,pass:SMTP_PASSWORD}})

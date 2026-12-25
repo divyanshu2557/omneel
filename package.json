@@ -8,7 +8,8 @@
     "test": "tsc --noEmit && node --test *-test.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "start:backend": "node render-backend.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

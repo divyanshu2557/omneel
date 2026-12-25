@@ -46,7 +46,7 @@ return async(req,res)=>{
  await requestsIndex
  }
  if(path==='/api/requests'&&method==='POST'){
- const ip=req.socket.remoteAddress
+ const ip=req.omneelClientIp||req.socket.remoteAddress
  requestsLimiter??=makeLimiter(client.db('omneel')).catch(e=>{requestsLimiter=undefined;throw e})
  if(!await (await requestsLimiter)('access',ip,20))return send(429)
  if(!req.headers['content-type']?.startsWith('application/json'))return send(415)
