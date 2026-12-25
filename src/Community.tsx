@@ -42,7 +42,7 @@ export default function Community(){
   let current=true
   async function load(){
    try{
-    const rows=review?publicListings(JSON.parse(sessionStorage.getItem('company')||'[]')):await fetch('/api/community',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
+    const rows=review?publicListings(JSON.parse(sessionStorage.getItem('company')||'[]')):await fetch('/api/community',{signal:AbortSignal.timeout(95000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
     if(!Array.isArray(rows))throw Error()
     if(current)fill(rows)
    }catch{if(current)fail(true)}

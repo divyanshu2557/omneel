@@ -48,7 +48,7 @@ export async function accounts(database,verifyEmail){
  await sessions.deleteOne({_id:sid});cookie('',0);return send(200)
  }
  if(['/api/login','/api/register','/api/reset'].includes(path)&&method==='POST'){
- const ip=req.socket.remoteAddress
+ const ip=req.omneelClientIp||req.socket.remoteAddress
  if(!await limit('auth',ip,20))return send(429)
  let data=Buffer.alloc(0)
  for await(const chunk of req){if(data.length+chunk.length>4096)return send(413);data=Buffer.concat([data,chunk])}

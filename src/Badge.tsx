@@ -38,7 +38,7 @@ export default function Verify(){
  async function check(){
  try{
  if(review){say('Preview only. Live verification requires the company website.');return}
- const res=await fetch('/api/verify',{method:'POST',headers:{'X-Omneel':'1'},body:location.hash.slice(1),signal:AbortSignal.timeout(10000)})
+ const res=await fetch('/api/verify',{method:'POST',headers:{'X-Omneel':'1'},body:location.hash.slice(1),signal:AbortSignal.timeout(95000)})
  if(res.status===404||res.status===400){if(current)say('Invalid or inactive employee ID');return}
  if(!res.ok)throw Error()
  const result=await res.json()

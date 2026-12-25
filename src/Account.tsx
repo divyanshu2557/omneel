@@ -56,7 +56,7 @@ export default function Account(){
  useEffect(()=>{
  let active=true
  const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),10000)
+ const timer=setTimeout(()=>controller.abort(),95000)
  async function checkSession(){
  try{
  const response=review?null:await fetch('/api/me',{signal:controller.signal})

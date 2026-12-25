@@ -1,0 +1,15 @@
+# Optional restricted-egress backend
+
+Keep the static site and same-origin API on Vercel, and run the database service on a Render web service with the Free instance type. Render free services sleep after 15 minutes of inactivity: a cold start can take approximately one minute. They cannot use SMTP ports; verification emails use the existing Vercel Node SMTP service via an authenticated HTTPS relay instead. No database credentials or private service keys belong in Git or VITE_ variables. The existing Vercel-only mode remains the default until OMNEEL_BACKEND_URL is configured.
+
+## Backend service
+
+Create a Render web service from the reviewed branch of this repository. Select Free, use Node 24, build `npm ci --omit=dev`, start `npm run start:backend`, health check `/healthz`. It is an API-only service. Use a region whose outbound IP ranges are listed in its Connect/Outbound tab. Add only the exact published ranges to the Atlas project IP access list; leave other entries untouched. Never add 0.0.0.0/0. Use a dedicated Atlas user limited to `readWrite` on `omneel` and to the intended cluster.
+
+Configure server-side secrets on Render: MONGODB_URI, OWNER_EMAIL, OWNER_INITIAL_PASSWORD (if provisioning the owner), EMAIL_CODE_SECRET, OMNEEL_PROXY_SECRET, OMNEEL_MAIL_RELAY_SECRET, OMNEEL_MAIL_RELAY_URL (https://omneel.vercel.app/api/mail-relay or https://www.omneeltech.world/api/mail-relay). The gateway and mail keys must be independent random values, 32+ characters each. Do not enter the owner password into source control. The Render service rejects direct API requests without the gateway key; the health check reveals no stored data. Vercel forwards only allowlisted routes and relevant headers, including its trusted client IP for existing MongoDB-backed rate limits. Session cookie scope stays on the public Vercel domain.
+
+## Vercel stage and release
+
+Set OMNEEL_MAIL_RELAY_SECRET and OMNEEL_PROXY_SECRET to the matching independent values. Keep existing SMTP_HOST/SMTP_USER/SMTP_PASSWORD/MAIL_FROM on Vercel. Only set OMNEEL_BACKEND_URL after the backend is running (HTTPS Render origin, no path or credentials). In preview or staging, confirm the Vercel relay rejects unsigned requests, the Render direct API rejects unsigned requests, `/api/site` returns JSON, and `/api/me` returns HTTP 401 signed out. Test the owner and one fictional member with authorisation, email delivery, rate limits, cookie attributes, signout, and persistence before routing production traffic to the backend. Keep public QR verification and community routes functional. Use separate staging database/secrets; no real employee/participant data for tests. After live owner sign-in, remove OWNER_INITIAL_PASSWORD from both hosts. Rotate any previously exposed database or mail credentials; never publish the app's private secrets.
+
+For rollback remove OMNEEL_BACKEND_URL and redeploy Vercel, or point it back to a previously validated backend. Keep access rules and data intact unless separately authorized. Free hosting has capacity, cold-start and usage limits; do not use it as a guaranteed high-availability platform for a live hackathon.
